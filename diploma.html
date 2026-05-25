@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIPLOMA26</title>
+
+<style>
+/* =========================
+   FONTS
+========================= */
+@font-face {
+  font-family: 'Druk';
+  src: url('fonts/DrukCyr-Bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'HSE Sans';
+  src: url('fonts/HSESans-Regular.otf') format('opentype');
+}
+
+/* =========================
+   BASE
+========================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  cursor: none !important;
+}
+
+body {
+  overflow-x: hidden;
+  overflow-y: auto;
+  height: 100vh;
+  overflow:hidden;
+  background: white;
+  font-family: 'HSE Sans', sans-serif;
+  transition: background .8s ease;
+
+}
+
+
+.scene,
+.artwork,
+.text-artwork,
+.text-content {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+
+/* =========================
+   CURSOR
+========================= */
+
+#bgCanvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  pointer-events:none;
+}
+
+.custom-cursor {
+  position: fixed;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #0000FF;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 9999;
+}
+
+/* =========================
+   TOP BAR
+========================= */
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+
+  height: 100px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 40px 40px;
+  box-sizing: border-box;
+
+  z-index: 5000;
+
+  pointer-events: none;
+
+  transition:
+    opacity .45s ease,
+    transform .45s ease;
+}
+
+.logo,
+.nav-right{
+  pointer-events:auto;
+}
+
+
+
+.logo{
+  font-family:'Druk', sans-serif;
+  font-size:42px;
+  line-height:0.8;
+
+  color:black;
+
+  cursor:pointer;
+
+  opacity:0;
+  transform:translateY(-40px);
+
+  animation:slideDownLeft 1s ease forwards;
+  letter-spacing:1px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+}
+
+.logo span{
+  display:block;
+}
+
+.logo:hover span{
+  color:#0000FF;
+}
+
+
+.nav-right {
+  display:flex;
+  align-items:center;
+  gap:30px;
+}
+
+.lang-switch {
+  font-family:'Druk',sans-serif;
+  font-size:20px;
+
+  opacity:0;
+  transform:translateY(-40px);
+
+  animation:slideDownRight 1s ease forwards;
+  animation-delay:.2s;
+}
+
+.logo span{
+  display:block;
+}
+
+.menu-ui{
+  position:fixed;
+  inset:0;
+  z-index:9000;
+  pointer-events:none;
+}
+
+.menu-item{
+  position:fixed;
+
+  font-family:'Druk',sans-serif;
+  font-size:48px;
+
+  color:black;
+  text-decoration:none;
+
+  z-index:5000;
+
+  pointer-events:auto !important;
+}
+
+.menu-label{
+  display:inline-block;
+
+  opacity:0;
+  transform:translateY(20px);
+
+  transition:
+    opacity .5s ease,
+    transform .5s ease;
+}
+
+body.menu-open .menu-label{
+  opacity:1;
+  transform:translateY(0);
+}
+
+body.menu-open #menu-collection .menu-label{
+  transition-delay:.1s;
+}
+
+body.menu-open #menu-projects .menu-label{
+  transition-delay:.2s;
+}
+
+
+body.menu-open #menu-archive .menu-label{
+  transition-delay:.3s;
+}
+
+body.menu-open #menu-main .menu-label{
+  transition-delay:.4s;
+}
+
+.menu-label:hover{
+  color:#0000FF;
+}
+
+.info-panel{
+  position:fixed;
+  left:40px;
+  bottom:34px;
+  width:320px;
+
+  z-index:9001;
+
+  pointer-events:none;
+}
+
+.info-block{
+  opacity:0;
+  transform:translateY(20px);
+
+  transition:all .5s ease;
+
+  margin-bottom:18px;
+}
+
+body.menu-open .space-hint,
+body.menu-open .space-hint-left{
+  opacity:0 !important;
+  pointer-events:none;
+}
+
+body.menu-open .info-block{
+  opacity:1;
+  transform:translateY(0);
+}
+
+body.menu-open .info-block:nth-child(1){
+  transition-delay:.5s;
+}
+
+body.menu-open .info-block:nth-child(2){
+  transition-delay:.6s;
+}
+
+body.menu-open .info-block:nth-child(3){
+  transition-delay:.7s;
+}
+
+.scene{
+  position:fixed;
+  inset:0;
+  z-index:10;
+}
+
+.scene::after{
+  content:'';
+
+  position:absolute;
+  inset:0;
+
+  background: rgba(255,255,255,0);
+
+  pointer-events:none;
+
+  transition:
+    background .45s ease,
+    backdrop-filter .45s ease;
+
+  z-index:999;
+}
+
+body.menu-open .scene{
+  filter:
+    blur(3px)
+    brightness(0.92)
+    saturate(0.8);
+}
+
+body.menu-open .scene::after{
+  background: rgba(255, 255, 255, 0.32);
+
+  backdrop-filter: blur(4px);
+}
+
+
+/* =========================
+   HERO TEXT
+========================= */
+.project-title{
+  position:absolute;
+
+  font-family:"Helvetica Neue", Arial, sans-serif;
+
+  font-size:80px;
+  line-height:0.9;
+
+  text-align:center;
+
+  white-space:normal;
+  max-width:900px;
+
+  z-index:2;
+
+  pointer-events:none;
+  letter-spacing:-0.04em;
+  font-weight:500;
+}
+
+.hero-meta{
+  position:fixed;
+  right:60px;
+  bottom:60px;
+
+  z-index:50;
+
+  text-align:right;
+  font-size:14px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+
+  opacity:0;
+  transform:translateY(40px);
+
+  transition:
+    opacity .7s ease,
+    transform .7s cubic-bezier(.2,.8,.2,1);
+}
+
+
+
+/* =========================
+   ARTWORKS
+========================= */
+.scene {
+  position: fixed;
+  inset: 0;
+}
+
+.artwork {
+  position:absolute;
+  transform-style: preserve-3d;
+  opacity:0;
+}
+
+.artwork img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 20px 50px;
+  pointer-events: none;
+  transition:box-shadow .4s ease;
+  background: transparent;
+  image-rendering: auto;
+  filter:none;
+}
+
+.text-artwork{
+  width:760px;
+  width:760px;
+  position:absolute;
+  z-index:4;
+  transition:none !important;
+  will-change:
+  transform,
+  opacity;
+}
+
+.text-content{
+  font-family: Helvetica, Arial, sans-serif;
+  font-size:34px;
+  line-height:1.08;
+  letter-spacing:-0.02em;
+  color:#000;
+}
+
+
+.text-quote{
+  margin-top:40px;
+
+  font-family: Helvetica, Arial, sans-serif;
+  font-size:34px;
+  line-height:1.08;
+
+  max-width:640px;
+
+  color:#000000;
+
+  opacity:.9;
+  font-weight:500;
+  letter-spacing:-0.01em;
+
+  margin-top:50px;
+  padding-left:20px;
+  border-left:3px solid #0000FF;
+
+  position:relative;
+  transition:.35s ease;
+  
+}
+
+
+.text-quote:hover{
+  color:#000;
+}
+
+.text-quote:hover::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,255,.06);
+  z-index:-1;
+}
+
+.space-hint{
+  position:fixed;
+  right:38px;
+  top:50%;
+  transform:translateY(-50%);
+
+  z-index:7000;
+
+  font-family:'Druk', sans-serif;
+  font-size:36px;
+  color:#000;
+
+  opacity:.9;
+  transition:.3s ease;
+
+  pointer-events:auto;
+}
+
+@keyframes fadeInHint{
+  to{ opacity:.9; }
+}
+
+.space-hint:hover{
+  color:#0000FF;
+  transform:translateY(-50%) translateX(6px);
+}
+
+
+.arrow-line{
+  display:block;
+  animation:hintMove 1.6s ease-in-out infinite;
+  animation:hintPulse 1.4s ease-in-out infinite;
+  font-size:42px;
+}
+
+.focus-meta{
+
+  position:absolute;
+
+  left:40px;
+  top:42px;
+
+  width:420px;
+
+  z-index:40;
+
+  opacity:0;
+  transform:translateY(10px);
+}
+
+.focus-meta.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.focus-title{
+
+  font-family: Helvetica, Arial, sans-serif;
+
+  font-size:42px;
+  line-height:.95;
+
+  letter-spacing:-0.04em;
+
+  max-width:360px;
+
+  margin-bottom:18px;
+}
+
+
+.focus-artist,
+.focus-year{
+  font-family: Helvetica, Arial, sans-serif;
+
+  font-size:22px;
+  line-height:1.2;
+
+  letter-spacing:-0.02em;
+}
+
+.focus-year{
+  opacity:.5;
+}
+.focus-description{
+
+  margin-top:26px;
+
+  max-width:340px;
+
+  font-family: Helvetica, Arial, sans-serif;
+
+  font-size:17px;
+
+  line-height:1.38;
+
+  letter-spacing:-0.01em;
+
+  opacity:.82;
+
+  text-wrap:pretty;
+
+  position:relative;
+  z-index:2;
+}
+
+
+
+.focus-description{
+
+  position:relative;
+
+  z-index:2;
+}
+
+.focus-close{
+  position:fixed;
+  top:20px;
+  right:50px;
+  z-index:500;
+  font-size:42px;
+  line-height:1;
+  opacity:0;
+  pointer-events:none;
+  transition:.35s ease;
+}
+
+.focus-close.show{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.top-bar{
+  transition:opacity .45s ease, transform .45s ease;
+}
+
+.top-bar.hide{
+  opacity:0;
+  transform:translateY(-25px);
+  pointer-events:none;
+}
+
+body.focus-mode{
+  background:#e8e8e6;
+  transition:background .8s ease;
+}
+
+.focus-close:hover{
+  color:#0000FF;
+}
+
+.focus-close{
+  font-size:48px;
+  font-weight:300;
+}
+
+.focus-nav{
+  position:fixed;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:500;
+
+  font-family:'Druk';
+  font-size:42px;
+  color:#000;
+
+  cursor:none;
+
+  opacity:0;
+  pointer-events:none;
+  transition:.25s ease;
+}
+
+.focus-nav.show{
+  opacity:.85;
+  pointer-events:auto;
+}
+
+
+.focus-nav:hover{
+  color:#0000FF;
+  transform:translateY(-50%) scale(1.1);
+  z-index:9999;
+}
+
+.artwork.selected::after{
+  content:'';
+  position:absolute;
+  inset:-80px;
+  background: radial-gradient(
+    circle,
+    rgba(255,255,255,.4),
+    transparent 80%
+  );
+  z-index:-1;
+}
+
+.space-hint-left{
+  left:40px;
+  right:auto;
+
+  opacity:.7;
+
+  z-index:7000;
+
+  pointer-events:auto;
+}
+
+.text-second{
+  z-index:3;
+  position:relative;
+}
+
+
+.artwork-title{
+  max-width: 520px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;   /* максимум 2 строки */
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+
+  overflow: hidden;
+}
+
+/* =========================
+   ANIMATIONS
+========================= */
+
+@keyframes hintMove{
+  0%,100%{
+    transform:translateX(0);
+    opacity:.55;
+  }
+  50%{
+    transform:translateX(10px);
+    opacity:1;
+  }
+}
+
+@keyframes hintPulse{
+  0%,100%{ transform:translateX(0); }
+  50%{ transform:translateX(6px); }
+}
+
+@keyframes slideDownLeft {
+  from { opacity: 0; transform: translateY(-60px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideDownRight {
+  from { opacity: 0; transform: translateY(-60px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.info-panel {
+  position: fixed;
+  left: 40px;
+  bottom: 34px;
+  width: 320px;
+
+  z-index: 1500;
+
+  pointer-events: none;
+
+  transition: all 0.6s cubic-bezier(.2,.8,.2,1);
+}
+
+.info-block {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.5s ease;
+
+  margin-bottom: 18px;
+}
+
+body.menu-open .info-block {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.menu-open .info-block:nth-child(1){
+  transition-delay:.5s;
+}
+
+body.menu-open .info-block:nth-child(2){
+  transition-delay:.6s;
+}
+
+body.menu-open .info-block:nth-child(3){
+  transition-delay:.7s;
+}
+
+.info-title{
+  font-family:'Druk',sans-serif;
+  font-size:18px;
+  margin-bottom:6px;
+  text-transform:lowercase;
+}
+
+.logo{
+  text-decoration:none;
+  color:black;
+  line-height:0.8;
+}
+
+.logo:hover span{
+  color:#0000FF;
+}
+
+.about-images{
+  position:absolute;
+
+  left:920px;
+  top:40px;
+
+  width:720px;
+  height:760px;
+
+  z-index:40;
+}
+
+.about-image{
+  position:absolute;
+
+  width:400px;
+
+  transition:
+    transform .6s cubic-bezier(.2,.8,.2,1),
+    filter .4s ease;
+
+  will-change:transform;
+}
+
+.about-image img{
+  width:100%;
+  height:auto;
+  display:block;
+
+  box-shadow:
+    0 20px 60px rgba(0,0,0,.14);
+}
+
+.about-image:hover{
+  z-index:100;
+}
+
+.gallery-highlight{
+  color:#0000FF;
+
+  font-weight:500;
+
+  letter-spacing:-0.01em;
+
+  transition:.3s ease;
+}
+
+.collection-stats{
+  position:absolute;
+
+  left:-1050px;
+  top:500px;
+
+  width:820px;
+
+  z-index:5;
+}
+
+.stats-title{
+  font-family:'HSE Sans', sans-serif;
+  font-size:54px;
+  line-height:0.95;
+
+  font-weight:600;
+
+  margin-bottom:70px;
+
+  letter-spacing:-0.03em;
+}
+
+.stats-grid{
+  display:grid;
+
+  grid-template-columns:1fr 1fr;
+
+  gap:90px 80px;
+}
+
+.stats-item{
+  font-family:'HSE Sans', sans-serif;
+
+  font-size:34px;
+  line-height:1.08;
+
+  letter-spacing:-0.03em;
+
+  max-width: 360px;
+}
+
+.artwork{
+  position:absolute;
+
+  transform-style: preserve-3d;
+
+  opacity:0;
+
+  transition:
+    opacity .55s ease;
+}
+
+.artwork.selected{
+  transition:
+    transform .7s cubic-bezier(.2,.8,.2,1),
+    opacity .4s ease;
+}
+
+.program-label{
+
+  font-family:'Helvetica Neue', Arial, sans-serif;
+
+  font-weight:700;
+
+  color:#0000FF;
+
+  text-transform:uppercase;
+
+  letter-spacing:-0.02em;
+}
+
+.focus-arrow{
+
+  font-size:92px;
+
+  color:#0000FF;
+
+  opacity:.10;
+
+  font-weight:700;
+
+  margin-left:18px;
+
+  pointer-events:none;
+
+  -webkit-mask-image:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0,0,0,.3) 18%,
+      black 42%,
+      black 100%
+    );
+
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0,0,0,.3) 18%,
+      black 42%,
+      black 100%
+    );
+}
+
+</style>
+</head>
+<body>
+
+<div class="custom-cursor"></div>
+
+<header class="top-bar">
+
+  <div class="logo menu-toggle">
+    <span class="line1">HSE ART</span>
+    <span class="line2">GALLERY³</span>
+  </div>
+
+  <div class="nav-right">
+
+    <div class="lang-switch">
+      <span class="lang active">EN</span>
+      <span>/</span>
+      <span class="lang">RU</span>
+    </div>
+
+  </div>
+
+</header>
+
+<div class="menu-ui">
+
+  <a href="collection.html"
+     class="space-text menu-item"
+     id="menu-collection">
+    <span class="menu-label">COLLECTION</span>
+  </a>
+
+  <a href="projects.html"
+     class="space-text menu-item"
+     id="menu-projects">
+    <span class="menu-label">PROJECTS</span>
+  </a>
+
+
+  <a href="archive.html"
+     class="space-text menu-item"
+     id="menu-archive">
+    <span class="menu-label">ARCHIVE</span>
+  </a>
+
+  <a href="hse.art.gallery.html"
+   class="space-text menu-item"
+   id="menu-main">
+  <span class="menu-label">MAIN</span>
+</a>
+
+</div>
+
+<div class="info-panel">
+
+  <div class="info-block">
+    <div class="info-title">galleries</div>
+    MALAYA PIONERSKAYA ST., 12<br>
+    METRO PAVELETSKAYA
+  </div>
+
+  <div class="info-block">
+    <div class="info-title">info</div>
+    12:00–20:00<br>
+    TUESDAY–SUNDAY<br>
+    FREE ADMISSION
+  </div>
+
+  <div class="info-block">
+    <div class="info-title">contacts</div>
+    GALLERY@HSE.RU<br>
+    INSTAGRAM<br>
+    TELEGRAM
+  </div>
+
+</div>
+<canvas id="bgCanvas"></canvas>
+<div class="scene-wrapper">
+<div class="scene">
+
+  <div class="artwork project-title">
+  DIPLOMA<br>26
+  </div>
+
+  <div class="artwork text-artwork">
+
+  <div class="text-content">
+
+    The annual Diploma Show presents graduation projects by students of the HSE School of Design working across contemporary art, photography, graphic design, fashion, illustration, animation, digital media, and spatial practices.
+
+    <br><br>
+
+    The exhibition becomes a large-scale environment where artistic research, experimental visual languages, and interdisciplinary approaches come together in one shared space.
+
+  </div>
+
+  <div class="text-quote">
+
+    Diploma is both a final educational project and the first public statement of a new generation of artists and designers entering the contemporary cultural landscape.
+
+    <br><br>
+
+    The exhibition reflects current conversations around technology, archives, media environments, identity, speculative futures, and new forms of visual communication.
+
+  </div>
+
+  </div>
+
+  <div class="artwork text-artwork text-second">
+
+  <div class="text-content">
+
+    Every year the Diploma Show expands beyond a traditional exhibition format, bringing together installations, moving image, publications, digital projects, research-based practices, and experimental forms of presentation.
+
+    <br><br>
+
+    Alongside the physical exhibition, the project develops a growing digital archive documenting artistic processes, curatorial approaches, and new forms of interaction between artists and audiences.
+
+    <br><br>
+
+    The Diploma Show also functions as a platform for future collaborations between emerging authors, curators, galleries, museums, and cultural institutions.
+
+  </div>
+  </div>
+
+  <div class="artwork text-artwork text-program">
+
+  <div class="text-content">
+
+    <span class="program-label">FESTIVAL PROGRAM</span>
+
+    <br><br>
+
+    Diploma26 unfolds simultaneously across multiple venues throughout Moscow. Rather than a single exhibition point, the festival becomes a route through graduate projects — exhibitions, performances, concerts, lectures, screenings, and site-specific events.
+
+    <br><br>
+
+    Each presentation functions as an independent artistic statement while remaining part of a shared curatorial structure connecting different disciplines, media, and spatial formats.
+
+    <br><br>
+
+    The program creates a distributed cultural landscape where visitors move between institutions, galleries, theaters, public spaces, and temporary venues, discovering how contemporary graduates work with narrative, technology, performance, design, and collective experience.
+
+  </div>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="focus-meta">
+  <div class="focus-title"></div>
+  <div class="focus-artist"></div>
+  <div class="focus-year"></div>
+  <div class="focus-description"></div>
+
+  
+</div>
+<div class="hero-meta">
+  HSE SCHOOL OF DESIGN<br>
+  DIPLOMA SHOW 2026
+</div>
+
+
+
+<div class="space-hint">
+  <span class="arrow-line">→</span>
+</div>
+
+<div class="space-hint space-hint-left">
+  <span class="arrow-line">←</span>
+</div>
+
+<div class="focus-close">↗</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* =========================
+   CURSOR
+========================= */
+const cursor = document.querySelector('.custom-cursor');
+let mouseX = innerWidth / 2;
+let mouseY = innerHeight / 2;
+let dragTargetX = 0;
+let dragTargetY = 0;
+let dragCurrentX = 0;
+let dragCurrentY = 0;
+let isDragging = false;
+let hasDragged = false;
+let startX = 0;
+let startY = 0;
+
+
+
+
+const hint = document.querySelector('.space-hint');
+let hintHidden = false;
+
+
+window.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+
+  if (isDragging) {
+    hasDragged = true;
+    if (!hintHidden) {
+      hint.style.opacity = '0';
+      hintHidden = true;
+    }
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    dragTargetX += dx * 1.2;
+    dragTargetY += dy * 1.2;
+    startX = e.clientX;
+    startY = e.clientY;
+  }
+
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top  = mouseY + 'px';
+});
+
+window.addEventListener('mousedown', (e) => {
+  e.preventDefault();
+  if (e.target.closest('.artwork')) return;
+  isDragging = true;
+  startX = e.clientX;
+  startY = e.clientY;
+});
+
+window.addEventListener('mouseup', () => {
+  isDragging = false;
+});
+
+let swipeStartX = 0;
+let swipeDeltaX = 0;
+
+window.addEventListener('mousedown', (e) => {
+  if (!selectedArtwork) return;
+
+  swipeStartX = e.clientX;
+});
+
+window.addEventListener('mouseup', (e) => {
+  if (!selectedArtwork) return;
+
+  swipeDeltaX = e.clientX - swipeStartX;
+
+  // порог
+  if (Math.abs(swipeDeltaX) > 80) {
+
+    if (swipeDeltaX < 0) {
+      // влево → следующая
+      goTo(activeIndex + 1);
+    } else {
+      // вправо → предыдущая
+      goTo(activeIndex - 1);
+    }
+  }
+});
+
+/* ================= BACKGROUND ================= */
+
+const canvas = document.getElementById("bgCanvas");
+const ctx = canvas.getContext("2d");
+
+const temp = document.createElement("canvas");
+const tctx = temp.getContext("2d");
+
+function resize(){
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+}
+resize();
+
+window.addEventListener("resize", resize);
+
+function draw(){
+
+  requestAnimationFrame(draw);
+
+  temp.width = 180;
+  temp.height = 135;
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle = "rgba(150,150,150,0.42)";
+  ctx.font = "8px Arial";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "center";
+
+  const scaleX = canvas.width / temp.width;
+  const scaleY = canvas.height / temp.height;
+
+  for(let y=0; y<temp.height; y+=2){
+  for(let x=0; x<temp.width; x+=2){
+
+    if((x + y) % 4 < 3){
+
+      let px = x * scaleX;
+      let py = y * scaleY;
+
+      const dx = px - mouseX;
+      const dy = py - mouseY;
+
+      const dist = Math.sqrt(dx*dx + dy*dy);
+
+      const radius = 180;
+
+      if(dist < radius){
+
+        const force =
+          Math.pow((radius - dist) / radius, 1.6);
+
+        const power = 18;
+
+        px += (dx / (dist + 0.1)) * force * power;
+        py += (dy / (dist + 0.1)) * force * power;
+      }
+
+      ctx.fillText("3", px, py);
+    }
+  }
+}
+
+}
+
+draw();
+
+/* =========================
+   SUPABASE
+========================= */
+const supabaseUrl = 'https://hzdawtmzwrghxdoadqtj.supabase.co';
+const supabaseKey = 'sb_publishable_4puc9t5V7I4AEVwNkF_edw_zcira5-8';
+const db = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+const scene = document.querySelector('.scene');
+const artworks = [];
+const projectTitle = document.querySelector('.project-title');
+
+artworks.push({
+  el: projectTitle,
+  x: innerWidth / 2,
+  y: innerHeight / 2,
+  dx: 0,
+  dy: 0,
+  z: 1,
+  rotX: 0,
+  rotY: 0,
+  width: 900,
+  isTitle: true,
+  imgW: 1200,
+  imgH: 1600,
+  img: null
+});
+
+const textCard = document.querySelector('.text-artwork');
+
+const textCard2 = document.querySelector('.text-second');
+const textProgram =
+  document.querySelector('.text-program');
+
+
+
+artworks.push({
+  el: textCard,
+  x: innerWidth * 1.2,
+  y: innerHeight * 0.7,
+  dx: 0,
+  dy: 0,
+  z: 1.15,
+  rotX: 0,
+  rotY: 0,
+  width: 760,
+  isText: true
+});
+
+artworks.push({
+  el: textCard2,
+  x: innerWidth * 0.4,   // ← уводим влево
+  y: innerHeight * 1.4,  // ↓ ниже // 👉 ниже
+
+  dx: 0,
+  dy: 0,
+
+  z: 1.1,
+  rotX: 0,
+  rotY: 0,
+
+  width: 760,
+
+  isText: true
+});
+
+artworks.push({
+
+  el: textProgram,
+
+  x: innerWidth * -0.7,
+  y: innerHeight * 0.15,
+
+  dx: 0,
+  dy: 0,
+
+  z: 1.05,
+  rotX: 0,
+  rotY: 0,
+
+  width: 760,
+
+  isText: true
+
+});
+
+let selectedArtwork = null;
+let activeIndex = 0;
+
+let savedDragX = 0;
+let savedDragY = 0;
+
+const meta = document.querySelector('.focus-meta');
+const titleEl = document.querySelector('.focus-title');
+const artistEl = document.querySelector('.focus-artist');
+const yearEl = document.querySelector('.focus-year');
+const descriptionEl =
+  document.querySelector('.focus-description');
+
+async function loadArtworks() {
+
+  const spreadX = innerWidth * 3;
+  const spreadY = innerHeight * 2;
+  
+const { data } = await db
+  .from('artworks')
+  .select('*')
+  .eq('project', 'diploma');
+
+  for (const item of data) {
+    const el = document.createElement('div');
+    el.className = 'artwork';
+
+    const img = new Image();
+    img.loading = "lazy";
+    img.fetchPriority = "low";
+    img.decoding = "async";
+    img.src = item.image;
+    let imgW = 1200;
+    let imgH = 1600;
+  img.style.opacity = '0';
+  img.style.transition = 'opacity .4s ease';
+  
+
+    el.appendChild(img);
+    scene.appendChild(el);
+
+    el.dataset.title = item.title || '';
+el.dataset.artist = item.artist || '';
+el.dataset.year = item.year || '';
+el.dataset.description =
+  item.description || '';
+
+
+let x, y;
+
+const clusterChance = Math.random();
+
+if (clusterChance < 0.6) {
+  x = (Math.random() - 0.5) * innerWidth * 1.2;
+  y = (Math.random() - 0.5) * innerHeight * 0.9;
+} else {
+  x = (Math.random() - 0.5) * spreadX;
+  y = (Math.random() - 0.3) * spreadY;
+}
+
+artworks.push({
+  el,
+  x: x,
+  y: y,
+
+  dx: (Math.random() - .5) * 1.2,
+  dy: (Math.random() - .5) * 1.2,
+
+  z: 0.5 + Math.random() * 1.1,
+  rotX: Math.random() * 360,
+  rotY: Math.random() * 360,
+  width: 90 + Math.random() * 170,
+
+  img: img
+});
+    const currentItem = artworks[artworks.length - 1];
+
+    img.onload = () => {
+    currentItem.imgW = img.naturalWidth;
+    currentItem.imgH = img.naturalHeight;
+
+    img.style.opacity = '1';
+    };
+    el.style.width = artworks[artworks.length - 1].width + 'px';
+  await new Promise(r => setTimeout(r, 20));
+}
+
+  animate();
+}
+
+function animate() {
+
+  dragCurrentX += (dragTargetX - dragCurrentX) * 0.055;
+  dragCurrentY += (dragTargetY - dragCurrentY) * 0.055;
+
+const leftHint = document.querySelector('.space-hint-left');
+const descriptionBox =
+  document.querySelector('.focus-description');
+const rightHint = document.querySelector('.space-hint');
+
+const showLeft =
+  !selectedArtwork &&
+  dragCurrentX > -80;
+
+const showRight =
+  !selectedArtwork &&
+  dragCurrentX < 80;
+
+if(selectedArtwork){
+
+const textLength =
+  descriptionBox.textContent.length;
+
+if(textLength > 560){
+
+  leftHint.style.opacity = '0';
+
+}else{
+
+  leftHint.style.opacity = '.85';
+
+}
+
+  rightHint.style.opacity = '.85';
+
+}else{
+
+  if (leftHint) {
+    leftHint.style.opacity = showLeft ? '.55' : '0';
+  }
+
+  if (rightHint) {
+    rightHint.style.opacity = showRight ? '.55' : '0';
+  }
+
+}
+
+  const dragDistance =
+    Math.abs(dragCurrentX) + Math.abs(dragCurrentY);
+
+  const titleVisible =
+    Math.abs(dragCurrentX) < 180;
+
+  /* =========================
+     MENU POSITION
+  ========================= */
+
+  menuItems.forEach(item => {
+
+    item.el.style.transform =
+      `translate3d(${item.x}px, ${item.y}px, 0)`;
+
+  });
+
+  /* =========================
+     ARTWORKS
+  ========================= */
+
+  artworks.forEach(item => {
+
+
+
+
+  const isSelected = selectedArtwork === item.el;
+  const anotherSelected =
+  selectedArtwork &&
+  selectedArtwork !== item.el;
+if (anotherSelected && !item.isText && !item.isTitle) {
+
+  item.el.style.opacity = '0';
+  item.el.style.pointerEvents = 'none';
+  item.el.style.visibility = 'hidden';
+
+} else {
+
+  if (!selectedArtwork) {
+
+    item.el.style.opacity = '1';
+
+  }
+
+  item.el.style.pointerEvents = '';
+  item.el.style.visibility = 'visible';
+
+}
+  const boundsX = innerWidth * 2;
+  const boundsY = innerHeight * 2;
+
+  if (item.x < -boundsX || item.x > boundsX) item.dx *= -1;
+  if (item.y < -boundsY || item.y > boundsY) item.dy *= -1;
+
+  if(item.z > 0.9){
+  item.rotX += 0.12;
+  item.rotY += 0.18;
+  }
+
+  const parallaxX = (mouseX / innerWidth - 0.5) * 30 * item.z;
+  const parallaxY = (mouseY / innerHeight - 0.5) * 20 * item.z;
+
+  
+const panelWidth = 340;
+const safePadding = 80;
+
+const leftZoneWidth = innerWidth - panelWidth;
+
+let naturalW = item.imgW;
+let naturalH = item.imgH;
+
+if (!naturalW || !naturalH) {
+  naturalW = item.width || 1200;
+  naturalH = 1600;
+}
+
+/* только для реальных картинок */
+if (!item.isText && !item.isTitle) {
+  const img = item.img;
+
+  if (img) {
+    naturalW = item.imgW || 1200;
+    naturalH = item.imgH || 1600;
+  }
+}
+
+const ratio = naturalW / naturalH;
+
+const maxWidth = innerWidth * 0.62;
+const maxHeight = innerHeight * 0.82;
+
+let selectedWidth;
+let selectedHeight;
+
+if (ratio > 1) {
+
+  // горизонтальные
+  selectedWidth = maxWidth;
+  selectedHeight = selectedWidth / ratio;
+
+} else {
+
+  // вертикальные
+  selectedHeight = maxHeight;
+  selectedWidth = selectedHeight * ratio;
+
+}
+
+const baseX =
+  item.x + dragCurrentX * item.z;
+
+const baseY =
+  item.y + dragCurrentY * item.z;
+
+const renderX = isSelected
+  ? (innerWidth - selectedWidth) / 2
+  : baseX + parallaxX;
+
+const renderY = isSelected
+  ? (innerHeight - selectedHeight) / 2
+  : baseY + parallaxY;
+
+const visible =
+  renderX > -500 &&
+  renderX < innerWidth + 500 &&
+  renderY > -500 &&
+  renderY < innerHeight + 500;
+
+/* текст всегда остаётся */
+if(item.isText){
+
+  item.el.style.display = 'block';
+
+}else{
+  item.el.style.display = 'block';
+
+}
+
+if (item.isTitle) {
+  item.el.style.width = 'auto';
+
+} else if (item.isText) {
+  item.el.style.width = '760px';
+
+} else if (isSelected) {
+  item.el.style.width = selectedWidth + 'px';
+} else {
+  item.el.style.width = item.width + 'px';
+}
+
+const scale = item.z;
+if (item.isTitle) {
+
+  const fade = Math.min(
+    Math.abs(dragCurrentX) / 220,
+    1
+  );
+
+  item.el.style.opacity = 1 - fade;
+
+  item.el.style.transform = `
+  translate3d(
+  calc(${renderX - dragCurrentX * 0.18}px - 50%),
+  calc(${renderY}px - 50%),
+  0
+  )
+  `;
+
+} else if (item.isText) {
+
+  item.el.style.transform = `
+    translate3d(${renderX}px, ${renderY}px, 0)
+  `;
+
+} else {
+
+if (isSelected) {
+
+  item.el.style.zIndex = '9999';
+  item.el.style.visibility = 'visible';
+item.el.style.opacity = '1';
+
+  const tiltX =
+    (mouseY / innerHeight - 0.5) * -6;
+
+  const tiltY =
+    (mouseX / innerWidth - 0.5) * 8;
+
+  const floatY =
+    Math.sin(Date.now() * 0.0018) * 8;
+
+  const floatX =
+    Math.cos(Date.now() * 0.0012) * 4;
+
+  const centeredX =
+    ((innerWidth - selectedWidth) / 2) + 170;
+
+  const centeredY =
+    (innerHeight - selectedHeight) / 2;
+
+  item.el.style.transform = `
+    translate3d(
+      ${centeredX + floatX}px,
+      ${centeredY + floatY}px,
+      0
+    )
+    scale(1)
+    rotateX(${tiltX}deg)
+    rotateY(${tiltY}deg)
+  `;
+
+  } else {
+
+    item.el.style.transform = `
+      translate3d(${renderX}px, ${renderY}px, 0)
+      scale(${scale})
+      rotateX(${item.rotX}deg)
+      rotateY(${item.rotY}deg)
+    `;
+
+  }
+
+}
+
+
+const img = item.img;
+
+
+
+if (img) {
+
+  if (isSelected) {
+    img.style.boxShadow = '0 0 60px rgba(0,0,255,.25)';
+  } else {
+    img.style.boxShadow = 'none';
+  }
+
+}
+
+
+
+if (item.isTitle) {
+
+  const fade = Math.min(
+    Math.abs(dragCurrentX) / 220,
+    1
+  );
+
+  item.el.style.opacity =
+    selectedArtwork
+      ? 0
+      : 1 - fade;
+}
+
+});
+
+  requestAnimationFrame(animate);
+}
+
+document.addEventListener('click', (e) => {
+
+  const art = e.target.closest('.artwork');
+  if (!art) return;
+  const data = artworks.find(i => i.el === art);
+
+if(data?.isText || data?.isTitle){
+  return;
+}
+
+  const realWorks = artworks.filter(i => !i.isTitle && !i.isText);
+  activeIndex = realWorks.findIndex(i => i.el === art);
+  if (!data) return;
+
+  savedDragX = dragCurrentX;
+  savedDragY = dragCurrentY;
+
+  selectedArtwork = art;
+  document.querySelectorAll('.focus-nav')
+  .forEach(el => el.classList.add('show'));
+  document.body.classList.add('focus-mode');
+  document.querySelector('.focus-close').classList.add('show');
+  document.querySelector('.top-bar').classList.add('hide');
+  projectTitle.style.opacity = '0';
+
+textCard.style.opacity = '0';
+textCard.style.visibility = 'hidden';
+
+textCard2.style.opacity = '0';
+textCard2.style.visibility = 'hidden';
+
+textProgram.style.opacity = '0';
+textProgram.style.visibility = 'hidden';
+
+hint.style.opacity = '0';
+
+
+
+
+
+  setTimeout(() => {
+titleEl.textContent =
+  art.dataset.title || '';
+
+artistEl.textContent =
+  art.dataset.artist || '';
+
+yearEl.textContent =
+  art.dataset.year || '';
+
+  descriptionEl.textContent =
+  art.dataset.description || '';
+
+
+  meta.classList.add('show');
+  }, 450);
+
+});
+
+const rightHint = document.querySelector('.space-hint');
+const leftHint = document.querySelector('.space-hint-left');
+
+if (rightHint) {
+
+  rightHint.addEventListener('click', (e) => {
+
+    e.stopPropagation();
+
+    if(selectedArtwork){
+      goTo(activeIndex + 1);
+    }else{
+      dragTargetX -= innerWidth * 0.6;
+    }
+
+  });
+
+}
+
+if (leftHint) {
+
+  leftHint.addEventListener('click', (e) => {
+
+    e.stopPropagation();
+
+    if(selectedArtwork){
+      goTo(activeIndex - 1);
+    }else{
+      dragTargetX += innerWidth * 0.6;
+    }
+
+  });
+
+}
+
+function goTo(index){
+  const realWorks = artworks.filter(i => !i.isTitle && !i.isText);
+
+  if(index < 0) index = realWorks.length - 1;
+  if(index >= realWorks.length) index = 0;
+
+  activeIndex = index;
+
+  const targetItem = realWorks[index];
+document.querySelectorAll('.artwork').forEach(el => {
+
+  const isText =
+    el.classList.contains('text-artwork');
+
+  const isTitle =
+    el.classList.contains('project-title');
+
+  if(isText || isTitle){
+
+    el.style.opacity = '0';
+    el.style.visibility = 'hidden';
+    el.style.pointerEvents = 'none';
+
+  } else {
+
+    el.style.opacity = '1';
+    el.style.visibility = 'visible';
+    el.style.pointerEvents = '';
+
+  }
+
+  if(el !== targetItem.el){
+    el.style.zIndex = '1';
+  }
+
+});
+  selectedArtwork = targetItem.el;
+
+
+  // обновляем текст
+ titleEl.textContent =
+  targetItem.el.dataset.title || '';
+
+artistEl.textContent =
+  targetItem.el.dataset.artist || '';
+
+yearEl.textContent =
+  targetItem.el.dataset.year || '';
+
+  descriptionEl.textContent =
+  targetItem.el.dataset.description || '';
+  const arrow =
+  document.querySelector('.focus-arrow');
+
+if(descriptionEl.textContent.length > 420){
+
+  arrow.style.opacity = '0';
+
+}else{
+
+  arrow.style.opacity = '.08';
+
+}
+
+
+  if(activeIndex === realWorks.length - 1){
+    document.querySelector('.focus-next').style.opacity = '.3';
+  }else{
+    document.querySelector('.focus-next').style.opacity = '.85';
+  }
+
+
+if(activeIndex === 0){
+  prevBtn.style.opacity = '.25';
+}else{
+  prevBtn.style.opacity = '.85';
+}
+
+if(activeIndex === realWorks.length - 1){
+  nextBtn.style.opacity = '.25';
+}else{
+  nextBtn.style.opacity = '.85';
+}
+}
+
+
+
+
+
+window.addEventListener('keydown', (e) => {
+  if(!selectedArtwork) return;
+
+  if(e.key === 'ArrowRight'){
+    goTo(activeIndex + 1);
+  }
+
+  if(e.key === 'ArrowLeft'){
+    goTo(activeIndex - 1);
+  }
+
+  if(e.key === 'Escape'){
+    document.querySelector('.focus-close').click();
+  }
+});
+
+document.querySelector('.focus-close').addEventListener('click',()=>{
+  document.querySelector('.top-bar').classList.remove('hide');
+
+  selectedArtwork = null;
+
+  dragTargetX = savedDragX;
+  dragTargetY = savedDragY;
+
+  dragCurrentX = savedDragX;
+  dragCurrentY = savedDragY;
+
+  dragTargetX = dragCurrentX;
+  dragTargetY = dragCurrentY;
+  document.querySelectorAll('.focus-nav')
+  .forEach(el => el.classList.remove('show'));
+  document.body.classList.remove('focus-mode');
+  meta.classList.remove('show');
+  titleEl.textContent = '';
+  artistEl.textContent = '';
+  yearEl.textContent = '';
+  descriptionEl.textContent = '';
+  document.querySelector('.focus-close').classList.remove('show');
+
+  projectTitle.style.opacity = '1';
+
+textCard.style.opacity = '1';
+textCard.style.visibility = 'visible';
+
+textCard2.style.opacity = '1';
+textCard2.style.visibility = 'visible';
+
+textProgram.style.opacity = '1';
+textProgram.style.visibility = 'visible';
+
+hint.style.opacity = '.72';
+
+document.querySelectorAll('.artwork').forEach(el=>{
+  el.style.opacity = '1';
+  el.style.pointerEvents = '';
+  el.style.zIndex = '1';
+});
+
+});
+const menuItems = [
+
+  {
+    el: document.getElementById("menu-collection"),
+    x: 40,
+    y: innerHeight * 0.22
+  },
+
+  {
+    el: document.getElementById("menu-projects"),
+    x: 40,
+    y: innerHeight * 0.30
+  },
+
+  {
+    el: document.getElementById("menu-archive"),
+    x: 40,
+    y: innerHeight * 0.38
+  },
+
+  {
+    el: document.getElementById("menu-main"),
+    x: 40,
+    y: innerHeight * 0.46
+  }
+
+];
+
+menuItems.forEach(item => {
+
+  item.el.style.transform =
+    `translate3d(${item.x}px, ${item.y}px, 0)`;
+
+});
+
+const logo = document.querySelector(".logo");
+
+let menuOpen = false;
+
+logo.addEventListener("click", () => {
+
+  menuOpen = !menuOpen;
+
+  document.body.classList.toggle(
+    "menu-open",
+    menuOpen
+  );
+
+});
+
+document.addEventListener('click', (e) => {
+
+  if (!menuOpen) return;
+
+  const clickedMenu =
+    e.target.closest('.menu-ui');
+
+  const clickedLogo =
+    e.target.closest('.logo');
+
+  if (clickedMenu || clickedLogo) return;
+
+  menuOpen = false;
+
+  document.body.classList.remove('menu-open');
+
+});
+
+loadArtworks();
+
+const aboutImages =
+  document.querySelectorAll('.about-image');
+
+const aboutWrapper =
+  document.querySelector('.about-images');
+
+if(aboutWrapper){
+
+  aboutWrapper.addEventListener('mousemove', e => {
+
+    const rect =
+      aboutWrapper.getBoundingClientRect();
+
+    const mx =
+      (e.clientX - rect.left) / rect.width - 0.5;
+
+    const my =
+      (e.clientY - rect.top) / rect.height - 0.5;
+
+    aboutImages.forEach(img => {
+
+      const ox =
+        parseFloat(img.dataset.x || 0);
+
+      const oy =
+        parseFloat(img.dataset.y || 0);
+
+      img.style.transform = `
+        translate3d(
+          ${mx * ox}px,
+          ${my * oy}px,
+          0
+        )
+        rotate(${mx * 4}deg)
+      `;
+
+    });
+
+  });
+
+  aboutWrapper.addEventListener('mouseleave', () => {
+
+    aboutImages.forEach(img => {
+
+      img.style.transform =
+        'translate3d(0,0,0) rotate(0deg)';
+
+    });
+
+  });
+
+}
+
+</script>
+
+</body>
+</html>
+

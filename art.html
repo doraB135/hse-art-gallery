@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Art — IN THE CUBE³</title>
+
+
+<style>
+
+@font-face {
+  font-family: 'Druk';
+  src: url('fonts/DrukCyr-Bold.woff2') format('woff2');
+  font-weight: bold;
+}
+@keyframes slideDownRight {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+body {
+  margin: 0;
+  background: #0000FF;
+  cursor: none;
+  overflow-x: hidden;
+  font-family: Tahoma, Verdana, "MS Sans Serif", sans-serif;
+}
+
+/* ===== CUSTOM CURSOR ===== */
+
+.custom-cursor {
+  position: fixed;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+}
+
+/* ===== EXIT ===== */
+
+.exit-button {
+  position: fixed;
+  top: 40px;
+  right: 60px;
+
+  font-family: 'Druk', sans-serif;
+  font-size: 22px;
+  letter-spacing: 1px;
+
+  color: white;
+  text-decoration: none;
+
+  opacity: 0;
+  transform: translateY(-40px);
+
+  animation: slideDownRight 1s ease forwards;
+  animation-delay: 0.3s;
+
+  z-index: 20;
+  transition: color 0.3s ease;
+}
+
+.exit-button:hover {
+  color: #ffffffaa;
+}
+
+/* ===== POSTERS ===== */
+
+.poster {
+  position: absolute;
+  width: 240px;
+  height: 320px;
+  object-fit: cover;
+  user-select: none;
+  cursor: none;
+  transition: all 0.6s cubic-bezier(.2,.8,.2,1);
+  z-index: 5;
+}
+
+.poster {
+  display: block;
+}
+.poster[src=""] {
+  display: none;
+}
+
+.poster.active {
+  position: fixed;
+  left: 8%;
+  top: 50%;
+  transform: translateY(-50%) scale(1.6);
+  z-index: 50;
+}
+
+.footer-section {
+  position: relative;
+  z-index: 20;      /* выше постеров */
+  padding: 200px 60px 80px 60px;
+  color: white;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.footer-left,
+.footer-right {
+  width: 45%;
+}
+
+.footer strong {
+  font-weight: bold;
+}
+
+.copyright {
+  text-align: center;
+  margin-top: 120px;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+
+.scroll-space {
+  height: 200vh;   /* или 300vh если хочешь больше */
+}
+
+.particle {
+  position: absolute;
+  font-family: Tahoma, Verdana, "MS Sans Serif", sans-serif;
+  font-size: 28px;
+  color: white;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: explode 1.6s ease-out forwards;
+}
+
+@keyframes explode {
+  to {
+    transform:
+      translate(-50%, -50%)
+      translate(var(--x), var(--y))
+      rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.info-panel {
+  position: fixed;
+  right: -50%;
+  top: 0;
+  width: 45%;
+  height: 100%;
+  background: rgba(0,0,0,0.85);
+  color: white;
+  padding: 100px 60px;
+  box-sizing: border-box;
+  transition: right 0.6s cubic-bezier(.2,.8,.2,1);
+  z-index: 40;
+}
+
+.info-panel.show {
+  right: 0;
+}
+
+.info-content {
+  max-width: 500px;
+}
+
+.info-panel h2 {
+  margin-top: 0;
+  font-size: 28px;
+}
+
+</style>
+</head>
+
+<body>
+
+  <img src="poster2.jpg"
+     class="poster"
+     data-title="Blue Composition"
+     data-author="Darja Berjozova"
+     data-year="2026"
+     data-project="IN THE CUBE³"
+     data-description="Experimental spatial typography exploring digital perception.">
+
+<div class="custom-cursor"></div>
+<div class="exit-button">EXIT</div>
+
+<div class="content-wrapper"></div>
+
+<!-- ЗАГРУЗИ СЮДА СВОИ ИЗОБРАЖЕНИЯ -->
+<img src="poster2.jpg" class="poster">
+<img src="poster3.jpg" class="poster">
+<img src="poster4.jpg" class="poster">
+<img src="poster5.jpg" class="poster">
+<img src="poster6.jpg" class="poster">
+<img src="poster7.jpg" class="poster">
+<img src="poster9.jpg" class="poster">
+<img src="poster10.jpg" class="poster">
+
+<script>
+
+let mouseX = 0;
+let mouseY = 0;
+
+window.addEventListener("mousemove", (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY + window.scrollY; 
+});
+
+const customCursor = document.querySelector(".custom-cursor");
+const posters = document.querySelectorAll(".poster");
+const exitButton = document.querySelector(".exit-button");
+
+/* ===== КУРСОР ===== */
+
+window.addEventListener("mousemove", (e) => {
+  customCursor.style.left = e.clientX + "px";
+  customCursor.style.top = e.clientY + "px";
+});
+
+/* ===== ВОЗВРАТ ===== */
+
+exitButton.addEventListener("click", () => {
+  window.location.href = "index.html";
+});
+
+/* ===== ПЛАВАНИЕ ===== */
+
+const objects = [];
+
+posters.forEach(poster => {
+  const obj = {
+    el: poster,
+    x: Math.random() * (window.innerWidth - 240),
+    y: Math.random() * (document.body.scrollHeight - 320),
+    vx: (Math.random() - 0.5) * 0.8,
+    vy: (Math.random() - 0.5) * 0.8
+  };
+  objects.push(obj);
+});
+
+function animate() {
+
+  const pageHeight = document.documentElement.scrollHeight;
+  const pageWidth = window.innerWidth;
+  const repelRadius = 200;
+
+  objects.forEach(obj => {
+
+    const centerX = obj.x + 120;
+    const centerY = obj.y + 160;
+
+    const dx = centerX - mouseX;
+    const dy = centerY - mouseY;
+
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    /* 🔥 ОТТАЛКИВАНИЕ */
+    if (distance < repelRadius && distance > 0) {
+
+      const force = (repelRadius - distance) / repelRadius;
+
+      obj.vx += (dx / distance) * force * 1.5;
+      obj.vy += (dy / distance) * force * 1.5;
+    }
+
+    /* мягкое замедление */
+    obj.vx *= 0.98;
+    obj.vy *= 0.98;
+
+    obj.x += obj.vx;
+    obj.y += obj.vy;
+
+    /* границы */
+
+    if (obj.x <= 0) {
+      obj.x = 0;
+      obj.vx *= -1;
+    }
+
+    if (obj.x >= pageWidth - 240) {
+      obj.x = pageWidth - 240;
+      obj.vx *= -1;
+    }
+
+    if (obj.y <= 0) {
+      obj.y = 0;
+      obj.vy *= -1;
+    }
+
+    if (obj.y >= pageHeight - 320) {
+      obj.y = pageHeight - 320;
+      obj.vy *= -1;
+    }
+
+    obj.el.style.left = obj.x + "px";
+    obj.el.style.top = obj.y + "px";
+
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+document.addEventListener("click", (e) => {
+
+  /* 🚫 не трогаем постеры */
+  if (e.target.classList.contains("poster")) return;
+
+  /* 🚫 не трогаем EXIT */
+  if (e.target.closest(".exit-button")) return;
+
+  const particleCount = 16;
+
+  for (let i = 0; i < particleCount; i++) {
+
+    const particle = document.createElement("div");
+    particle.className = "particle";
+    particle.innerText = "3";
+
+    const clickX = e.clientX;
+    const clickY = e.clientY + window.scrollY;
+
+    particle.style.left = clickX + "px";
+    particle.style.top = clickY + "px";
+
+    const angle = Math.random() * Math.PI * 2;
+    const distance = Math.random() * 140 + 40;
+
+    particle.style.setProperty("--x", Math.cos(angle) * distance + "px");
+    particle.style.setProperty("--y", Math.sin(angle) * distance + "px");
+
+    document.body.appendChild(particle);
+
+    setTimeout(() => particle.remove(), 1600);
+  }
+});
+
+let activePoster = null;
+const infoPanel = document.querySelector(".info-panel");
+
+posters.forEach(poster => {
+
+  poster.addEventListener("click", (e) => {
+
+    e.stopPropagation();
+
+    if (activePoster) return;
+
+    activePoster = poster;
+    poster.classList.add("active");
+
+    // остановить движение
+    objects.forEach(obj => {
+      if (obj.el === poster) {
+        obj.vx = 0;
+        obj.vy = 0;
+      }
+    });
+
+    // заполняем панель
+    document.getElementById("info-title").innerText = poster.dataset.title;
+    document.getElementById("info-author").innerText = poster.dataset.author;
+    document.getElementById("info-year").innerText = poster.dataset.year;
+    document.getElementById("info-project").innerText = poster.dataset.project;
+    document.getElementById("info-description").innerText = poster.dataset.description;
+
+    infoPanel.classList.add("show");
+  });
+
+});
+
+document.addEventListener("click", () => {
+
+  if (!activePoster) return;
+
+  activePoster.classList.remove("active");
+  infoPanel.classList.remove("show");
+
+  activePoster = null;
+});
+
+</script>
+
+
+<div class="scroll-space"></div>
+
+<section class="footer-section">
+
+  <footer class="footer">
+
+    <div class="footer-left">
+      <p><strong>Gallery Opening Hours</strong><br>
+      12:00–20:00<br>
+      Tuesday–Sunday<br>
+      Free admission</p>
+
+      <p>
+      Malaya Pionerskaya St., 12<br>
+      Metro “Paveletskaya”</p>
+    </div>
+
+    <div class="footer-right">
+      <p>
+      <strong>CCI Winzavod</strong><br>
+      4th Syromyatnichesky Lane, 1/8 bld.6<br>
+      Entrance 8, 2nd floor<br>
+      Metro “Kurskaya”</p>
+
+      <p>gallery@hse.ru</p>
+    </div>
+
+  </footer>
+
+  <div class="copyright">
+    © Darja Berjozova 2026 — UX/UI & Code by gpt, me, myself and I
+  </div>
+
+</section>
+
+<div class="info-panel">
+  <div class="info-content">
+    <h2 id="info-title"></h2>
+    <p><strong>Author:</strong> <span id="info-author"></span></p>
+    <p><strong>Year:</strong> <span id="info-year"></span></p>
+    <p><strong>Project:</strong> <span id="info-project"></span></p>
+    <p id="info-description"></p>
+  </div>
+</div>
+
+</body>
+</html>

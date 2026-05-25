@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1990s. DO NOT OPEN</title>
+
+<style>
+/* =========================
+   FONTS
+========================= */
+@font-face {
+  font-family: 'Druk';
+  src: url('fonts/DrukCyr-Bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'HSE Sans';
+  src: url('fonts/HSESans-Regular.otf') format('opentype');
+}
+
+/* =========================
+   BASE
+========================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  cursor: none !important;
+}
+
+body {
+  overflow-x: hidden;
+  overflow-y: auto;
+  height: 100vh;
+  overflow:hidden;
+  background: white;
+  font-family: 'HSE Sans', sans-serif;
+  transition: background .8s ease;
+
+}
+
+
+.scene,
+.artwork,
+.text-artwork,
+.text-content {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+
+/* =========================
+   CURSOR
+========================= */
+
+#bgCanvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  pointer-events:none;
+}
+
+.custom-cursor {
+  position: fixed;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #0000FF;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 9999;
+}
+
+/* =========================
+   TOP BAR
+========================= */
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+
+  height: 100px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 40px 40px;
+  box-sizing: border-box;
+
+  z-index: 5000;
+
+  pointer-events: none;
+
+  transition:
+    opacity .45s ease,
+    transform .45s ease;
+}
+
+.logo,
+.nav-right{
+  pointer-events:auto;
+}
+
+
+
+.logo{
+  font-family:'Druk', sans-serif;
+  font-size:42px;
+  line-height:0.8;
+
+  color:black;
+
+  cursor:pointer;
+
+  opacity:0;
+  transform:translateY(-40px);
+
+  animation:slideDownLeft 1s ease forwards;
+  letter-spacing:1px;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+}
+
+.logo span{
+  display:block;
+}
+
+.logo:hover span{
+  color:#0000FF;
+}
+
+
+.nav-right {
+  display:flex;
+  align-items:center;
+  gap:30px;
+}
+
+.lang-switch {
+  font-family:'Druk',sans-serif;
+  font-size:20px;
+
+  opacity:0;
+  transform:translateY(-40px);
+
+  animation:slideDownRight 1s ease forwards;
+  animation-delay:.2s;
+}
+
+.logo span{
+  display:block;
+}
+
+.menu-ui{
+  position:fixed;
+  inset:0;
+
+  z-index:200;
+
+  pointer-events:none;
+}
+
+.menu-item{
+  position:fixed;
+
+  font-family:'Druk',sans-serif;
+  font-size:48px;
+
+  color:black;
+  text-decoration:none;
+
+  z-index:5000;
+
+  pointer-events:auto !important;
+}
+
+.menu-label{
+  display:inline-block;
+
+  opacity:0;
+  transform:translateY(20px);
+
+  transition:
+    opacity .5s ease,
+    transform .5s ease;
+}
+
+body.menu-open .menu-label{
+  opacity:1;
+  transform:translateY(0);
+}
+
+body.menu-open #menu-collection .menu-label{
+  transition-delay:.1s;
+}
+
+body.menu-open #menu-projects .menu-label{
+  transition-delay:.2s;
+}
+
+body.menu-open #menu-about .menu-label{
+  transition-delay:.3s;
+}
+
+body.menu-open #menu-archive .menu-label{
+  transition-delay:.4s;
+}
+
+.menu-label:hover{
+  color:#0000FF;
+}
+
+.info-panel{
+  position:fixed;
+  left:40px;
+  bottom:34px;
+  width:320px;
+
+  z-index:9001;
+
+  pointer-events:none;
+}
+
+.info-block{
+  opacity:0;
+  transform:translateY(20px);
+
+  transition:all .5s ease;
+
+  margin-bottom:18px;
+}
+
+body.menu-open .space-hint,
+body.menu-open .space-hint-left{
+  opacity:0 !important;
+  pointer-events:none;
+}
+
+body.menu-open .info-block{
+  opacity:1;
+  transform:translateY(0);
+}
+
+body.menu-open .info-block:nth-child(1){
+  transition-delay:.5s;
+}
+
+body.menu-open .info-block:nth-child(2){
+  transition-delay:.6s;
+}
+
+body.menu-open .info-block:nth-child(3){
+  transition-delay:.7s;
+}
+
+.info-title{
+  font-family:'Druk',sans-serif;
+  font-size:18px;
+  margin-bottom:6px;
+  text-transform:lowercase;
+}
+
+/* =========================
+   HERO TEXT
+========================= */
+.project-title{
+  position:absolute;
+
+  font-family:"Helvetica Neue", Arial, sans-serif;
+
+  font-size:80px;
+  line-height:0.9;
+
+  text-align:center;
+
+  white-space:normal;
+  max-width:900px;
+
+  z-index:2;
+
+  pointer-events:none;
+  letter-spacing:-0.04em;
+  font-weight:500;
+}
+
+.hero-meta{
+  position:fixed;
+  right:60px;
+  bottom:60px;
+
+  z-index:50;
+
+  text-align:right;
+  font-size:14px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+
+  opacity:0;
+  transform:translateY(40px);
+
+  transition:
+    opacity .7s ease,
+    transform .7s cubic-bezier(.2,.8,.2,1);
+}
+
+
+
+/* =========================
+   ARTWORKS
+========================= */
+.scene{
+  position:fixed;
+  inset:0;
+  z-index:10;
+}
+
+.scene::after{
+  content:'';
+
+  position:absolute;
+  inset:0;
+
+  background: rgba(255,255,255,0);
+
+  pointer-events:none;
+
+  transition:
+    background .45s ease,
+    backdrop-filter .45s ease;
+
+  z-index:999;
+}
+
+body.menu-open .scene{
+  filter:
+    blur(3px)
+    brightness(0.92)
+    saturate(0.8);
+}
+
+body.menu-open .scene::after{
+  background: rgba(255, 255, 255, 0.32);
+
+  backdrop-filter: blur(4px);
+}
+
+.artwork {
+  position:absolute;
+  will-change:transform;
+  opacity:0;
+}
+
+.artwork img {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 20px 50px rgba(0,0,0,.14);
+  pointer-events: none;
+  transition:box-shadow .4s ease;
+}
+
+.text-artwork{
+  width:760px;
+  width:760px;
+  position:absolute;
+  z-index:4;
+}
+
+.text-content{
+  font-family: Helvetica, Arial, sans-serif;
+  font-size:34px;
+  line-height:1.08;
+  letter-spacing:-0.02em;
+  color:#000;
+}
+
+
+.text-quote{
+  margin-top:40px;
+
+  font-family: Helvetica, Arial, sans-serif;
+  font-size:34px;
+  line-height:1.08;
+
+  max-width:640px;
+
+  color:#000000;
+
+  opacity:.9;
+  font-weight:500;
+  letter-spacing:-0.01em;
+
+  margin-top:50px;
+  padding-left:20px;
+  border-left:3px solid #0000FF;
+
+  position:relative;
+  transition:.35s ease;
+  
+}
+
+
+.text-quote:hover{
+  color:#000;
+}
+
+.text-quote:hover::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,255,.06);
+  z-index:-1;
+}
+
+.archive-link{
+
+  position:relative;
+
+  display:inline-block;
+
+  color:#0000FF;
+
+  text-decoration:underline;
+
+  text-decoration-thickness:1px;
+
+  transition:.3s ease;
+
+  padding:0 2px;
+
+}
+
+.archive-link::before{
+
+  content:'';
+
+  position:absolute;
+
+  inset:-2px -4px;
+
+  background:rgba(0,0,255,.08);
+
+  opacity:0;
+
+  z-index:-1;
+
+  transition:.3s ease;
+
+}
+
+.archive-link:hover::before{
+  opacity:1;
+}
+
+.archive-link:hover{
+  color:#000;
+}
+
+.space-hint{
+  position:fixed;
+  right:38px;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:999; /* важно — поверх всего */
+
+  font-family:'Druk', sans-serif;
+  font-size:36px;
+  color:#000;
+
+  opacity:.9;
+  transition:.3s ease;
+}
+
+@keyframes fadeInHint{
+  to{ opacity:.9; }
+}
+
+.space-hint:hover{
+  color:#0000FF;
+  transform:translateY(-50%) translateX(6px);
+}
+
+
+.arrow-line{
+  display:block;
+  animation:hintMove 1.6s ease-in-out infinite;
+  animation:hintPulse 1.4s ease-in-out infinite;
+  font-size:42px;
+}
+
+.focus-meta{
+  position:fixed;
+  left:40px;   /* было 60 → ближе к краю */
+  top:20px;    /* было 80 → выше */
+
+  z-index:400;
+
+  opacity:0;
+  transform:translateY(10px);
+}
+
+.focus-meta.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.focus-title{
+  font-family: Helvetica, Arial, sans-serif;
+  font-size:40px;   /* было 44 → чуть легче */
+  line-height:1.2;
+}
+
+
+.focus-artist,
+.focus-year{
+  font-family: Helvetica, Arial, sans-serif;
+  font-size:22px;
+  text-transform: lowercase;
+}
+
+.focus-close{
+  position:fixed;
+  top:20px;
+  right:50px;
+  z-index:500;
+  font-size:42px;
+  line-height:1;
+  opacity:0;
+  pointer-events:none;
+  transition:.35s ease;
+}
+
+.focus-close.show{
+  opacity:1;
+  pointer-events:auto;
+}
+
+
+
+body.focus-mode{
+  background:#e8e8e6;
+  transition:background .8s ease;
+}
+
+.focus-close:hover{
+  color:#0000FF;
+}
+
+.focus-close{
+  font-size:48px;
+  font-weight:300;
+}
+
+.focus-nav{
+  position:fixed;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:500;
+
+  font-family:'Druk';
+  font-size:42px;
+  color:#000;
+
+  cursor:none;
+
+  opacity:0;
+  pointer-events:none;
+  transition:.25s ease;
+}
+
+.focus-nav.show{
+  opacity:.85;
+  pointer-events:auto;
+}
+
+
+.focus-nav:hover{
+  color:#0000FF;
+  transform:translateY(-50%) scale(1.1);
+  z-index:9999;
+}
+
+.artwork.selected::after{
+  content:'';
+  position:absolute;
+  inset:-80px;
+  background:radial-gradient(
+    circle,
+    rgba(255,255,255,.75),
+    transparent 70%
+  );
+  z-index:-1;
+}
+
+.space-hint-left{
+  left:40px;
+  right:auto;
+
+  opacity:.7;
+
+  z-index:7000;
+
+  pointer-events:auto;
+}
+
+.text-second{
+  z-index:3;
+}
+
+
+.artwork-title{
+  max-width: 520px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;   /* максимум 2 строки */
+  line-clamp: 2; /* standard property for compatibility */
+  -webkit-box-orient: vertical;
+
+  overflow: hidden;
+}
+
+.text-left{
+
+  z-index:4;
+
+  max-width:760px;
+
+}
+
+.participants-layout{
+
+  width:760px;
+
+  position:absolute;
+
+  z-index:5;
+}
+
+.participants-column{
+
+  width:760px;
+}
+
+.participants-heading{
+
+
+  font-family:'Helvetica Neue', Arial, sans-serif;
+
+  font-weight:700;
+
+  color:#0000FF;
+
+  text-transform:uppercase;
+
+  letter-spacing:-0.02em;
+
+  font-size:64px;
+}
+
+.participants-subtitle{
+
+  font-family:'Helvetica Neue', Arial, sans-serif;
+
+  font-size:26px;
+
+  line-height:1;
+
+  letter-spacing:-0.03em;
+
+  margin-bottom:24px;
+
+  opacity:.55;
+
+  text-transform:uppercase;
+}
+
+.participants-text{
+
+  font-family:'Helvetica Neue', Arial, sans-serif;
+
+  font-size:32px;
+
+  line-height:1.04;
+
+  letter-spacing:-0.03em;
+
+  max-width:720px;
+}
+
+.top-bar.hide{
+  opacity:0;
+  transform:translateY(-25px);
+  pointer-events:none;
+}
+
+/* =========================
+   ANIMATIONS
+========================= */
+
+@keyframes hintMove{
+  0%,100%{
+    transform:translateX(0);
+    opacity:.55;
+  }
+  50%{
+    transform:translateX(10px);
+    opacity:1;
+  }
+}
+
+@keyframes hintPulse{
+  0%,100%{ transform:translateX(0); }
+  50%{ transform:translateX(6px); }
+}
+
+@keyframes slideDownLeft {
+  from { opacity: 0; transform: translateY(-60px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideDownRight {
+  from { opacity: 0; transform: translateY(-60px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div class="custom-cursor"></div>
+
+<header class="top-bar">
+
+  <div class="logo menu-toggle">
+    <span class="line1">HSE ART</span>
+    <span class="line2">GALLERY³</span>
+  </div>
+
+  <div class="nav-right">
+
+    <div class="lang-switch">
+      <span class="lang active">EN</span>
+      <span>/</span>
+      <span class="lang">RU</span>
+    </div>
+
+  </div>
+
+</header>
+
+<div class="menu-ui">
+
+  <a href="collection.html"
+     class="space-text menu-item"
+     id="menu-collection">
+    <span class="menu-label">COLLECTION</span>
+  </a>
+
+  <a href="projects.html"
+     class="space-text menu-item"
+     id="menu-projects">
+    <span class="menu-label">PROJECTS</span>
+  </a>
+
+  <a href="about.html"
+     class="space-text menu-item"
+     id="menu-about">
+    <span class="menu-label">ABOUT</span>
+  </a>
+
+  <a href="archive.html"
+     class="space-text menu-item"
+     id="menu-archive">
+    <span class="menu-label">ARCHIVE</span>
+  </a>
+
+</div>
+
+<div class="info-panel">
+
+  <div class="info-block">
+    <div class="info-title">galleries</div>
+    MALAYA PIONERSKAYA ST., 12<br>
+    METRO PAVELETSKAYA
+  </div>
+
+  <div class="info-block">
+    <div class="info-title">info</div>
+    12:00–20:00<br>
+    TUESDAY–SUNDAY<br>
+    FREE ADMISSION
+  </div>
+
+  <div class="info-block">
+    <div class="info-title">contacts</div>
+    GALLERY@HSE.RU<br>
+    INSTAGRAM<br>
+    TELEGRAM
+  </div>
+
+</div>
+
+<canvas id="bgCanvas"></canvas>
+<div class="scene">
+
+  <div class="artwork project-title">
+    1990s. DO NOT OPEN
+
+  </div>
+
+  <div class="artwork text-artwork">
+    <div class="text-content">
+Starting March 31, the exhibition *1990s. Do Not Open* has been on view at the HSE Art Gallery of the HSE School of Design (HSE ART GALLERY) on Pionerskaya. The exhibition is dedicated to the Moscow art scene of the 1990s.
+      <br><br>
+
+The project is based on the archive of art historian Larisa Kashuk — a unique collection of documents, samizdat publications, and photographs documenting the Moscow art scene of the 1990s, a time of radical change, the formation of a new artistic infrastructure, and the emergence of contemporary art in Russia. The exhibition brings together archival materials from the 1990s, many of which are being presented to the public for the first time, alongside works by contemporary artists created within the framework of the project’s creative laboratory.
+    
+
+</div>
+
+
+
+    <div class="text-quote">
+“It is important for us to present the exhibition *1990s. Do Not Open* precisely at this moment, when the world is once again experiencing a period of transformation. In many ways, this turbulent era resonates with the 1990s and offers a new perspective on questions that are once again emerging within the artistic field. We were interested in how artists of the 1990s reflected on a time of radical change and how they envisioned the future of art.”
+<br><br>
+Curators of the project: Anna Malova, Marina Kusova, and Oksana Meshcheryakova
+
+      <br><br>
+
+    </div>
+  </div>
+
+  <div class="artwork text-artwork text-second">
+  <div class="text-content">
+The exhibition is structured in two parts. The first focuses on Larisa Kashuk’s archive and includes samizdat publications, textual and graphic materials, a photographic archive, as well as works by artists of the 1990s mentioned in these publications.
+
+The second part brings together works by contemporary artists created within the framework of an artistic laboratory based on the reinterpretation of Larisa Kashuk’s archival materials and dedicated to the artistic practices of the 1990s.
+
+  </div>
+</div>
+
+</div>
+
+<div class="artwork text-artwork text-left">
+
+  <div class="text-content">
+
+    The laboratory preceding the exhibition became the research component of the project and included a public program and a workshop for artists, within which emerging authors worked with materials from the archive. As part of the public program dedicated to the artistic culture of the 1990s, discussions were held featuring curator and art historian Viktor Misiano, art critic and editor-in-chief of *The Art Newspaper Russia* Milena Orlova, artist and art theorist Dmitry Gutov, curator Irina Gorlova, as well as artists Nina Kotyol, Alexander Ponomarev, Vladislav Efimov, and Pavel Pepperstein.
+<br><br>
+Participants of the laboratory were selected through an open call on the <span class="archive-link">art.mediiia</span> platform. The exhibition features works by Polina Shilkinite, Erika Savina, Ksenia Garamova, Evgenia Maltseva, Ekaterina Bolotova, Grigory Streltsov, and Makar Ushakov. The works presented in the exhibition, created across various media — from painting and collage to installation and artist books — become contemporary responses to the artistic culture of the 1990s.
+
+
+  </div>
+
+</div>
+
+<div class="artwork text-artwork participants-layout">
+
+  <div class="participants-column">
+
+    <div class="participants-section">
+
+      <div class="participants-heading">
+        PARTICIPANTS
+      </div>
+
+
+      <div class="participants-text">
+
+Ekaterina Bolotova, Ksenia Garamova, Evgenia Maltseva, Erika Savina, Grigoriy Streltsov, Makar Ushakov, Polina Shilkinite
+
+   </div>
+
+    </div>
+
+
+  </div>
+
+</div>
+
+<div class="focus-meta">
+  <div class="focus-title"></div>
+  <div class="focus-artist"></div>
+  <div class="focus-year"></div>
+</div>
+<div class="hero-meta">
+  Museum of Moscow<br>
+  24 March — 12 April
+</div>
+
+<div class="space-hint">
+  <span class="arrow-line">→</span>
+</div>
+
+<div class="space-hint space-hint-left">
+  <span class="arrow-line">←</span>
+</div>
+
+<div class="focus-close">↗</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* =========================
+   CURSOR
+========================= */
+const cursor = document.querySelector('.custom-cursor');
+let mouseX = innerWidth / 2;
+let mouseY = innerHeight / 2;
+let dragTargetX = 0;
+let dragTargetY = 0;
+let dragCurrentX = 0;
+let dragCurrentY = 0;
+let savedDragX = 0;
+let savedDragY = 0;
+let isDragging = false;
+let hasDragged = false;
+let startX = 0;
+let startY = 0;
+
+
+
+
+const hint = document.querySelector('.space-hint');
+let hintHidden = false;
+
+
+window.addEventListener('mousemove', (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+
+  if (isDragging) {
+    hasDragged = true;
+    if (!hintHidden) {
+      hint.style.opacity = '0';
+      hintHidden = true;
+    }
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    dragTargetX += dx * 1.2;
+    dragTargetY += dy * 1.2;
+    startX = e.clientX;
+    startY = e.clientY;
+  }
+
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top  = mouseY + 'px';
+});
+
+window.addEventListener('mousedown', (e) => {
+  e.preventDefault();
+  if (e.target.closest('.artwork')) return;
+  isDragging = true;
+  startX = e.clientX;
+  startY = e.clientY;
+});
+
+window.addEventListener('mouseup', () => {
+  isDragging = false;
+});
+
+let swipeStartX = 0;
+let swipeDeltaX = 0;
+
+window.addEventListener('mousedown', (e) => {
+  if (!selectedArtwork) return;
+
+  swipeStartX = e.clientX;
+});
+
+window.addEventListener('mouseup', (e) => {
+  if (!selectedArtwork) return;
+
+  swipeDeltaX = e.clientX - swipeStartX;
+
+  // порог
+  if (Math.abs(swipeDeltaX) > 80) {
+
+    if (swipeDeltaX < 0) {
+      // влево → следующая
+      goTo(activeIndex + 1);
+    } else {
+      // вправо → предыдущая
+      goTo(activeIndex - 1);
+    }
+  }
+});
+
+/* ================= BACKGROUND ================= */
+
+const canvas = document.getElementById("bgCanvas");
+const ctx = canvas.getContext("2d");
+
+const temp = document.createElement("canvas");
+const tctx = temp.getContext("2d");
+
+function resize(){
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+}
+resize();
+
+window.addEventListener("resize",resize);
+
+function draw(){
+
+requestAnimationFrame(draw);
+
+temp.width = 180;
+temp.height = 135;
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle = "rgba(150,150,150,.42)";
+ctx.font = "8px HSE Sans";
+ctx.textBaseline = "middle";
+ctx.textAlign = "center";
+
+const scaleX = canvas.width/temp.width;
+const scaleY = canvas.height/temp.height;
+
+for(let y=0;y<temp.height;y+=2){
+for(let x=0;x<temp.width;x+=2){
+
+if((x+y)%4<3){
+
+let px = x*scaleX;
+let py = y*scaleY;
+
+const dx = px-mouseX;
+const dy = py-mouseY;
+
+const dist = Math.sqrt(dx*dx+dy*dy);
+const radius = 180;
+
+if(dist<radius){
+
+const force =
+Math.pow((radius-dist)/radius,1.6);
+
+px += (dx/(dist+.1))*force*18;
+py += (dy/(dist+.1))*force*18;
+}
+
+ctx.fillText("3", Math.round(px), Math.round(py));
+
+}
+
+}
+}
+
+}
+
+draw();
+
+/* =========================
+   SUPABASE
+========================= */
+const supabaseUrl = 'https://hzdawtmzwrghxdoadqtj.supabase.co';
+const supabaseKey = 'sb_publishable_4puc9t5V7I4AEVwNkF_edw_zcira5-8';
+const db = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+const scene = document.querySelector('.scene');
+const artworks = [];
+const projectTitle = document.querySelector('.project-title');
+
+artworks.push({
+  el: projectTitle,
+  x: innerWidth / 2,
+  y: innerHeight / 2,
+  dx: 0,
+  dy: 0,
+  z: 1,
+  rotX: 0,
+  rotY: 0,
+  width: 900,
+  isTitle: true,
+  imgW: 1200,
+  imgH: 1600,
+  img: null
+});
+
+const textCard = document.querySelector('.text-artwork');
+
+const textCard2 = document.querySelector('.text-second');
+
+const textLeft = document.querySelector('.text-left');
+
+const participantsCard = document.querySelector('.participants-layout');
+
+
+
+artworks.push({
+  el: textCard,
+  x: innerWidth * 1.2,
+  y: innerHeight * 0.7,
+  dx: 0,
+  dy: 0,
+  z: 1.15,
+  rotX: 0,
+  rotY: 0,
+  width: 760,
+  isText: true
+});
+
+artworks.push({
+  el: textCard2,
+  x: innerWidth * 0.4,   // ← уводим влево
+  y: innerHeight * 1.8,  // ↓ ниже // 👉 ниже
+
+  dx: 0,
+  dy: 0,
+
+  z: 1.1,
+  rotX: 0,
+  rotY: 0,
+
+  width: 760,
+
+  isText: true
+});
+
+artworks.push({
+
+  el: textLeft,
+
+  x: innerWidth * -0.9,
+  y: innerHeight * 0.4,
+
+  dx: 0,
+  dy: 0,
+
+  z: 1.05,
+
+  rotX: 0,
+  rotY: 0,
+
+  width: 760,
+
+  isText: true
+
+});
+
+artworks.push({
+
+  el: participantsCard,
+
+  x: innerWidth * 1.4,
+  y: innerHeight * 0.2,
+
+  dx: 0,
+  dy: 0,
+
+  z: 1.04,
+
+  rotX: 0,
+  rotY: 0,
+
+  width: 760,
+
+  isText: true
+
+});
+
+let selectedArtwork = null;
+let activeIndex = 0;
+const meta = document.querySelector('.focus-meta');
+const titleEl = document.querySelector('.focus-title');
+const artistEl = document.querySelector('.focus-artist');
+const yearEl = document.querySelector('.focus-year');
+
+async function loadArtworks() {
+
+  const spreadX = innerWidth * 3;
+  const spreadY = innerHeight * 2;
+  
+  const { data } = await db
+  .from('artworks')
+  .select('*')
+  .eq('project', 'dafes');
+
+  for (const item of data) {
+    const el = document.createElement('div');
+    el.className = 'artwork';
+
+    const img = new Image();
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.src =
+  item.image +
+  (item.image.includes('?') ? '&' : '?') +
+  'width=900&quality=70';
+    let imgW = 1200;
+    let imgH = 1600;
+  img.style.opacity = '0';
+  img.style.transition = 'opacity .4s ease';
+  
+
+    el.appendChild(img);
+    scene.appendChild(el);
+
+    el.dataset.title = item.title || '';
+el.dataset.artist = item.artist || '';
+el.dataset.year = item.year || '';
+
+artworks.push({
+  el,
+
+  x: (Math.random() - 0.5) * spreadX,
+  y: (Math.random() - 0.3) * spreadY,
+
+  dx: (Math.random() - .5) * 1.2,
+  dy: (Math.random() - .5) * 1.2,
+
+  z: 0.5 + Math.random() * 1.1,
+  rotX: Math.random() * 360,
+  rotY: Math.random() * 360,
+  width: 90 + Math.random() * 170,
+
+  img: img
+});
+    const currentItem = artworks[artworks.length - 1];
+
+    img.onload = () => {
+    currentItem.imgW = img.naturalWidth;
+    currentItem.imgH = img.naturalHeight;
+
+    img.style.opacity = '1';
+    };
+    el.style.width = artworks[artworks.length - 1].width + 'px';
+  await new Promise(r => setTimeout(r, 20));
+}
+
+  animate();
+}
+
+/* =========================
+   ANIMATION
+========================= */
+function animate() {
+  dragCurrentX += (dragTargetX - dragCurrentX) * 0.055;
+  dragCurrentY += (dragTargetY - dragCurrentY) * 0.055;
+
+const leftHint = document.querySelector('.space-hint-left');
+const rightHint = document.querySelector('.space-hint');
+
+const showLeft =
+  dragCurrentX < 80;
+
+const showRight =
+  dragCurrentX > -80;
+
+if(selectedArtwork){
+
+  leftHint.style.opacity = '.85';
+  rightHint.style.opacity = '.85';
+
+}else{
+
+  leftHint.style.opacity = showLeft ? '.55' : '0';
+  rightHint.style.opacity = showRight ? '.55' : '0';
+
+}
+
+leftHint.style.pointerEvents = 'auto';
+rightHint.style.pointerEvents = 'auto';
+
+
+artworks.forEach(item => {
+
+  const isSelected = selectedArtwork === item.el;
+  const anotherSelected =
+  selectedArtwork &&
+  selectedArtwork !== item.el;
+if (anotherSelected && !item.isText && !item.isTitle) {
+
+  item.el.style.opacity = '0';
+  item.el.style.pointerEvents = 'none';
+  item.el.style.visibility = 'hidden';
+
+} else {
+
+  item.el.style.opacity = '1';
+  item.el.style.pointerEvents = '';
+  item.el.style.visibility = 'visible';
+
+}
+  item.dx *= 0.995;
+  item.dy *= 0.995;
+
+  if (!isSelected) {
+    item.x += item.dx;
+    item.y += item.dy;
+  }
+
+  const boundsX = innerWidth * 2;
+  const boundsY = innerHeight * 2;
+
+  if (item.x < -boundsX || item.x > boundsX) item.dx *= -1;
+  if (item.y < -boundsY || item.y > boundsY) item.dy *= -1;
+
+  if (!isSelected) {
+  item.rotX += 0.12;
+  item.rotY += 0.18;
+    }
+
+  const parallaxX = (mouseX / innerWidth - 0.5) * 30 * item.z;
+  const parallaxY = (mouseY / innerHeight - 0.5) * 20 * item.z;
+
+  
+const panelWidth = 340;
+const safePadding = 80;
+
+const leftZoneWidth = innerWidth - panelWidth;
+
+let naturalW = item.width || 760;
+let naturalH = 420;
+
+/* только для реальных картинок */
+if (!item.isText && !item.isTitle) {
+  const img = item.img;
+
+  if (img) {
+    naturalW = item.imgW || 1200;
+    naturalH = item.imgH || 1600;
+  }
+}
+
+const ratio = naturalW / naturalH;
+
+const maxWidth = leftZoneWidth - safePadding;
+const maxHeight = innerHeight - 120;
+
+let selectedWidth = maxWidth * 0.92;
+let selectedHeight = selectedWidth / ratio;
+
+if (selectedHeight > maxHeight) {
+  selectedHeight = maxHeight;
+  selectedWidth = selectedHeight * ratio;
+}
+
+const renderX = isSelected
+  ? (innerWidth - selectedWidth) / 2
+  : item.x + dragCurrentX * item.z + parallaxX;
+
+const renderY = isSelected
+  ? (innerHeight - selectedHeight) / 2
+  : item.y + dragCurrentY * item.z + parallaxY;
+
+if (item.isTitle) {
+  item.el.style.width = 'auto';
+
+} else if (item.isText) {
+  item.el.style.width = '760px';
+
+} else if (isSelected) {
+  item.el.style.width = selectedWidth + 'px';
+} else {
+  item.el.style.width = item.width + 'px';
+}
+
+const scale = isSelected ? 1 : item.z;
+if (item.isTitle) {
+
+  const fade = Math.min(
+    Math.abs(dragCurrentX) / 220,
+    1
+  );
+
+  item.el.style.opacity = 1 - fade;
+
+  item.el.style.transform = `
+  translate3d(
+  calc(${renderX - dragCurrentX * 0.18}px - 50%),
+  calc(${renderY}px - 50%),
+  0
+  )
+  `;
+
+} else if (item.isText) {
+
+  item.el.style.transform = `
+    translate3d(${renderX}px, ${renderY}px, 0)
+  `;
+
+} else {
+
+if (isSelected) {
+
+  item.el.style.zIndex = '9999';
+
+  const tiltX =
+    (mouseY / innerHeight - 0.5) * -6;
+
+  const tiltY =
+    (mouseX / innerWidth - 0.5) * 8;
+
+  const floatY =
+    Math.sin(Date.now() * 0.0018) * 8;
+
+  const floatX =
+    Math.cos(Date.now() * 0.0012) * 4;
+
+  const centeredX =
+    (innerWidth - selectedWidth) / 2;
+
+  const centeredY =
+    (innerHeight - selectedHeight) / 2;
+
+  item.el.style.transform = `
+    translate3d(
+      ${centeredX + floatX}px,
+      ${centeredY + floatY}px,
+      0
+    )
+    scale(1)
+    rotateX(${tiltX}deg)
+    rotateY(${tiltY}deg)
+  `;
+
+} else {
+
+    item.el.style.transform = `
+      translate3d(${renderX}px, ${renderY}px, 0)
+      scale(${scale})
+      rotateX(${item.rotX}deg)
+      rotateY(${item.rotY}deg)
+    `;
+
+  }
+
+}
+
+
+const img = item.img;
+
+if (img) {
+
+  if (isSelected) {
+    img.style.boxShadow =
+      '0 0 60px rgba(0,0,255,.35)';
+  } else {
+    img.style.boxShadow =
+      '0 20px 50px rgba(0,0,0,.14)';
+  }
+
+}
+
+if (!item.isTitle) {
+  item.el.style.opacity = '1';
+}
+
+if (item.isTitle) {
+
+  item.el.style.opacity =
+    selectedArtwork ? '0' : '1';
+
+}
+
+});
+
+  requestAnimationFrame(animate);
+}
+
+document.addEventListener('click', (e) => {
+
+  const art = e.target.closest('.artwork');
+  if (!art) return;
+
+  const data = artworks.find(i => i.el === art);
+  const realWorks = artworks.filter(i => !i.isTitle && !i.isText);
+  activeIndex = realWorks.findIndex(i => i.el === art);
+  if (!data) return;
+
+  selectedArtwork = art;
+  document.querySelectorAll('.focus-nav')
+  .forEach(el => el.classList.add('show'));
+  document.body.classList.add('focus-mode');
+  document.querySelector('.focus-close').classList.add('show');
+  document.querySelector('.top-bar').classList.add('hide');
+  projectTitle.style.opacity = '0';
+  textCard.style.opacity = '0';
+  hint.style.opacity = '0';
+
+  /* камера летит к работе */
+savedDragX = dragCurrentX;
+savedDragY = dragCurrentY;
+
+
+
+  setTimeout(() => {
+titleEl.textContent =
+  art.dataset.title || '';
+
+artistEl.textContent =
+  art.dataset.artist || '';
+
+yearEl.textContent =
+  art.dataset.year || '';
+
+  meta.classList.add('show');
+  }, 450);
+
+});
+
+const rightHint = document.querySelector('.space-hint');
+const leftHint = document.querySelector('.space-hint-left');
+
+if (rightHint) {
+
+  rightHint.addEventListener('click', (e) => {
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    if(!selectedArtwork) return;
+
+    goTo(activeIndex + 1);
+
+  });
+
+}
+
+if (leftHint) {
+
+  leftHint.addEventListener('click', (e) => {
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    if(!selectedArtwork) return;
+
+    goTo(activeIndex - 1);
+
+  });
+
+}
+function goTo(index){
+  const realWorks = artworks.filter(i => !i.isTitle && !i.isText);
+
+  if(index < 0) index = realWorks.length - 1;
+  if(index >= realWorks.length) index = 0;
+
+  activeIndex = index;
+
+  const targetItem = realWorks[index];
+
+  selectedArtwork = targetItem.el;
+
+
+  // обновляем текст
+titleEl.textContent =
+  targetItem.el.dataset.title || '';
+
+artistEl.textContent =
+  targetItem.el.dataset.artist || '';
+
+yearEl.textContent =
+  targetItem.el.dataset.year || '';
+
+  if(activeIndex === realWorks.length - 1){
+    document.querySelector('.focus-next').style.opacity = '.3';
+  }else{
+    document.querySelector('.focus-next').style.opacity = '.85';
+  }
+
+}
+
+
+
+
+
+window.addEventListener('keydown', (e) => {
+  if(!selectedArtwork) return;
+
+  if(e.key === 'ArrowRight'){
+    goTo(activeIndex + 1);
+  }
+
+  if(e.key === 'ArrowLeft'){
+    goTo(activeIndex - 1);
+  }
+
+  if(e.key === 'Escape'){
+    document.querySelector('.focus-close').click();
+  }
+});
+
+document.querySelector('.focus-close').addEventListener('click',()=>{
+  document.querySelector('.top-bar').classList.remove('hide');
+
+  selectedArtwork = null;
+  dragTargetX = savedDragX;
+  dragTargetY = savedDragY;
+
+  dragCurrentX = savedDragX;
+  dragCurrentY = savedDragY;
+  document.querySelectorAll('.focus-nav')
+  .forEach(el => el.classList.remove('show'));
+  document.body.classList.remove('focus-mode');
+  meta.classList.remove('show');
+  document.querySelector('.focus-close').classList.remove('show');
+
+  projectTitle.style.opacity = '1';
+  textCard.style.opacity = '1';
+  hint.style.opacity = '.72';
+
+  document.querySelectorAll('.artwork').forEach(el=>{
+    el.style.opacity = '1';
+    el.style.pointerEvents = '';
+    el.style.zIndex = '';
+  });
+
+});
+
+
+const menuItems = [
+
+  {
+    el: document.getElementById("menu-collection"),
+    x: 40,
+    y: innerHeight * 0.22
+  },
+
+  {
+    el: document.getElementById("menu-projects"),
+    x: 40,
+    y: innerHeight * 0.30
+  },
+
+  {
+    el: document.getElementById("menu-about"),
+    x: 40,
+    y: innerHeight * 0.38
+  },
+
+  {
+    el: document.getElementById("menu-archive"),
+    x: 40,
+    y: innerHeight * 0.46
+  }
+
+];
+
+menuItems.forEach(item => {
+
+  item.el.style.transform =
+    `translate3d(${item.x}px, ${item.y}px, 0)`;
+
+});
+
+const logo = document.querySelector(".logo");
+
+let menuOpen = false;
+
+logo.addEventListener("click", () => {
+
+  menuOpen = !menuOpen;
+
+  document.body.classList.toggle(
+    "menu-open",
+    menuOpen
+  );
+
+});
+
+window.addEventListener("click", (e) => {
+
+  if(!menuOpen) return;
+
+  if(e.target.closest(".logo")) return;
+  if(e.target.closest(".menu-item")) return;
+  if(e.target.closest(".focus-close")) return;
+  if(e.target.closest(".space-hint")) return;
+  if(e.target.closest(".space-hint-left")) return;
+  if(e.target.closest(".artwork")) return;
+
+  menuOpen = false;
+
+  document.body.classList.remove("menu-open");
+
+});
+loadArtworks();
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSE ART GALLERY POSTER</title>
+
+<style>
+
+@font-face {
+  font-family: 'Druk';
+  src: url('fonts/DrukCyr-Bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'HSE Sans';
+  src: url('fonts/HSESans-Regular.otf') format('opentype');
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  overflow:hidden;
+  background:white;
+  font-family:'HSE Sans', sans-serif;
+}
+
+/* BACKGROUND */
+
+#bgCanvas{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+}
+
+/* CENTER POSTER */
+
+.poster{
+  position:absolute;
+
+  top:50%;
+  left:50%;
+
+  transform:translate(-50%,-50%);
+
+  /* УЗКИЙ GALLERY FORMAT */
+  width:560px;
+  height:980px;
+
+  background:white;
+
+  overflow:hidden;
+
+  box-shadow:
+    0 40px 120px rgba(0,0,0,0.15);
+
+  z-index:5;
+}
+
+/* MOBILE */
+
+@media (max-width: 900px){
+
+  .poster{
+
+    width:68vw;
+    height:118vw;
+
+  }
+
+}
+/* POSTER PATTERN */
+
+.posterCanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+
+/* LOGO */
+
+.logo{
+  position:absolute;
+  top:28px;
+  left:28px;
+
+  z-index:10;
+
+  font-family:'Druk', sans-serif;
+  font-size:36px;
+  line-height:0.85;
+
+  color:black;
+}
+
+.logo span{
+  display:block;
+}
+
+/* CUBES */
+
+#threeCanvas{
+  position:fixed;
+  inset:0;
+  z-index:20;
+  pointer-events:none;
+}
+
+/* ДОБАВЬ В CSS */
+
+.poster-title{
+  position:absolute;
+
+  top:50%;
+  left:50%;
+
+  transform:translate(-50%,-50%);
+
+  z-index:15;
+
+  width:80%;
+
+  font-family:
+    "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
+
+  font-size:72px;
+  line-height:0.92;
+  letter-spacing:-0.05em;
+
+  font-weight:500;
+
+  text-align:center;
+
+  color:black;
+
+  pointer-events:none;
+}
+
+/* MOBILE */
+
+@media (max-width: 900px){
+
+  .poster-title{
+
+    font-size:11vw;
+
+  }
+
+}
+
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="poster">
+
+  <canvas class="posterCanvas"></canvas>
+
+  <div class="logo">
+    <span>HSE ART</span>
+    <span>GALLERY³</span>
+  </div>
+
+  <!-- ДОБАВЬ ВНУТРЬ .poster ПОСЛЕ LOGO -->
+
+<div class="poster-title">
+  THIS IS<br>
+  VIRTUAL SPACE
+</div>
+
+</div>
+
+<canvas id="threeCanvas"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+
+/* ========================= */
+/* BACKGROUND PATTERN */
+/* ========================= */
+
+const bgCanvas = document.getElementById("bgCanvas");
+const bgCtx = bgCanvas.getContext("2d");
+
+function resizeBG(){
+  bgCanvas.width = innerWidth;
+  bgCanvas.height = innerHeight;
+}
+
+resizeBG();
+window.addEventListener("resize", resizeBG);
+
+function drawBackground(){
+
+  bgCtx.clearRect(0,0,bgCanvas.width,bgCanvas.height);
+
+  bgCtx.fillStyle = "white";
+  bgCtx.fillRect(0,0,bgCanvas.width,bgCanvas.height);
+
+  bgCtx.fillStyle = "rgba(120,120,120,0.35)";
+  bgCtx.font = "10px Arial";
+  bgCtx.textAlign = "center";
+
+  for(let y=0; y<bgCanvas.height; y+=18){
+
+    for(let x=0; x<bgCanvas.width; x+=18){
+
+      bgCtx.fillText("3", x, y);
+
+    }
+  }
+
+  requestAnimationFrame(drawBackground);
+}
+
+drawBackground();
+
+/* ========================= */
+/* POSTER PATTERN */
+/* ========================= */
+
+const posterCanvas =
+  document.querySelector(".posterCanvas");
+
+const pctx = posterCanvas.getContext("2d");
+
+function resizePoster(){
+
+  posterCanvas.width =
+    posterCanvas.offsetWidth;
+
+  posterCanvas.height =
+    posterCanvas.offsetHeight;
+}
+
+resizePoster();
+
+window.addEventListener("resize", resizePoster);
+
+function drawPoster(){
+
+  pctx.clearRect(
+    0,
+    0,
+    posterCanvas.width,
+    posterCanvas.height
+  );
+
+  pctx.fillStyle = "white";
+  pctx.fillRect(
+    0,
+    0,
+    posterCanvas.width,
+    posterCanvas.height
+  );
+
+  pctx.fillStyle = "rgba(120,120,120,0.4)";
+  pctx.font = "9px Arial";
+  pctx.textAlign = "center";
+
+  for(let y=0; y<posterCanvas.height; y+=16){
+
+    for(let x=0; x<posterCanvas.width; x+=16){
+
+      pctx.fillText("3", x, y);
+
+    }
+  }
+
+  requestAnimationFrame(drawPoster);
+}
+
+drawPoster();
+
+<!-- ЗАМЕНИ весь блок THREE JS на этот -->
+
+
+/* ========================= */
+/* THREE JS */
+/* ========================= */
+
+const poster = document.querySelector(".poster");
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  45,
+  poster.offsetWidth / poster.offsetHeight,
+  0.1,
+  1000
+);
+
+camera.position.z = 8;
+
+const renderer = new THREE.WebGLRenderer({
+  canvas: document.getElementById("threeCanvas"),
+  alpha:true,
+  antialias:true
+});
+
+/* РЕНДЕР ТЕПЕРЬ РОВНО ПО РАЗМЕРУ ПОСТЕРА */
+
+function resizeThree(){
+
+  const rect = poster.getBoundingClientRect();
+
+  renderer.setSize(rect.width, rect.height);
+
+  renderer.domElement.style.width =
+    rect.width + "px";
+
+  renderer.domElement.style.height =
+    rect.height + "px";
+
+  renderer.domElement.style.left =
+    rect.left + "px";
+
+  renderer.domElement.style.top =
+    rect.top + "px";
+
+  renderer.domElement.style.position = "fixed";
+
+  camera.aspect = rect.width / rect.height;
+  camera.updateProjectionMatrix();
+}
+
+resizeThree();
+
+window.addEventListener("resize", resizeThree);
+
+/* LIGHT */
+
+const ambient =
+  new THREE.AmbientLight(0xffffff, 1);
+
+scene.add(ambient);
+
+/* CUBES */
+
+const cubes = [];
+
+for(let i=0; i<22; i++){
+
+  const size =
+    0.12 + Math.random()*0.35;
+
+  const geo =
+    new THREE.BoxGeometry(size,size,size);
+
+  const mat =
+    new THREE.MeshBasicMaterial({
+      color:0x0000ff
+    });
+
+  const cube =
+    new THREE.Mesh(geo, mat);
+
+  cube.position.x =
+    (Math.random()-0.5)*4;
+
+  cube.position.y =
+    (Math.random()-0.5)*7;
+
+  cube.position.z =
+    (Math.random()-0.5)*2;
+
+  cube.userData = {
+
+    speedX:
+      (Math.random()-0.5)*0.01,
+
+    speedY:
+      (Math.random()-0.5)*0.01,
+
+    speedZ:
+      (Math.random()-0.5)*0.004,
+
+    rotX:
+      0.003 + Math.random()*0.02,
+
+    rotY:
+      0.003 + Math.random()*0.02
+
+  };
+
+  scene.add(cube);
+  cubes.push(cube);
+}
+
+/* ANIMATION */
+
+function animate(){
+
+  requestAnimationFrame(animate);
+
+  cubes.forEach(cube => {
+
+    cube.rotation.x += cube.userData.rotX;
+    cube.rotation.y += cube.userData.rotY;
+
+    cube.position.x += cube.userData.speedX;
+    cube.position.y += cube.userData.speedY;
+    cube.position.z += cube.userData.speedZ;
+
+    /* ГРАНИЦЫ ПОСТЕРА */
+
+    /* ГРАНИЦЫ POSTER FORMAT */
+
+if(cube.position.x > 3.5 || cube.position.x < -3.5){
+  cube.userData.speedX *= -1;
+}
+
+if(cube.position.y > 5 || cube.position.y < -5){
+  cube.userData.speedY *= -1;
+}
+
+if(cube.position.z > 1.5 || cube.position.z < -1.5){
+  cube.userData.speedZ *= -1;
+}
+
+  });
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+</script>
+
+</body>
+</html>

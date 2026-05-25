@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta charset="UTF-8">
+<title>HSE ART GALLERY</title>
+
+<style>
+
+body.loading .scene-wrapper,
+body.loading .top-bar,
+body.loading .info-panel,
+body.loading .menu-ui,
+body.loading .nav-arrow-left,
+body.loading .nav-arrow-right{
+  opacity:0;
+}
+
+.scene-wrapper,
+.top-bar,
+.info-panel,
+.menu-ui,
+.nav-arrow-left,
+.nav-arrow-right{
+  transition:opacity .5s ease;
+}
+html{
+  scroll-behavior:smooth;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+overflow: hidden;
+  display: block;
+  flex-direction: column;
+
+  cursor: none;
+  font-family: 'HSE Sans', sans-serif;
+}
+@font-face {
+  font-family: 'HSE Sans';
+  src: url('fonts/HSESans-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+}
+  
+  
+.hero {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+
+
+.menu {
+  font-family: 'HSE Sans', sans-serif;
+}
+
+
+.menu-space {
+  position: absolute;
+  top: 0;
+  left: 100vw;
+
+  width: 100vw;
+  height: 100vh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: white;
+  z-index: 5;
+}
+
+.menu-content {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+
+  font-family: 'Druk', sans-serif;
+  font-size: 48px;
+}
+
+.menu-content a {
+  text-decoration: none;
+  color: black;
+  transition: all 0.3s ease;
+}
+
+.menu-content a:hover {
+  color: #0000FF;
+  transform: translateX(10px);
+}
+
+#whiteCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.white-content {
+  position: relative;
+  z-index: 2;
+}
+
+
+/* наш курсор */
+.custom-cursor {
+  position: fixed;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #0000FF; /* синий как куб */
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  transition: background 0.2s ease;
+}
+
+
+
+@font-face {
+  font-family: 'Druk';
+  src: url('fonts/DrukCyr-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+}
+
+#pixelCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.hero canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+}
+
+.cube-wrapper {
+  position: absolute;
+  z-index: 10;
+}
+
+* {
+  cursor: none !important;
+}
+.exit-button {
+  position: fixed;
+  top: 30px;
+  right: 40px;
+  font-family: Tahoma, Verdana, "MS Sans Serif", sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: white;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  z-index: 5;
+}
+
+.exit-button.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* ===== TOP BAR ===== */
+
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 40px 40px;
+  box-sizing: border-box;
+
+  z-index: 2000;
+}
+
+.logo {
+  font-family: 'Druk', sans-serif;
+  font-size: 42px;
+  letter-spacing: 1px;
+  opacity: 0;
+  transform: translateY(-40px);
+  animation: slideDownLeft 1s ease forwards;
+}
+
+.page-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu {
+  display: flex;
+  gap: 40px;
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 22px;
+  letter-spacing: 1px;
+
+  opacity: 0;
+  transform: translateY(-40px);
+  animation: slideDownRight 1s ease forwards;
+  animation-delay: 0.2s;
+}
+
+.menu a {
+  text-decoration: none;
+  color: black;
+  transition: opacity 0.3s ease;
+}
+
+.menu a:hover {
+  color: #0000FF;
+}
+
+
+.bottom-panel.show {
+  bottom: 30px;
+  opacity: 1;
+}
+
+.panel-text {
+  transition: opacity 0.5s ease;
+  color: #000000;
+}
+
+.panel-text.fade-out {
+  opacity: 0;
+}
+
+.highlight {
+  color: #0000FF;
+  font-weight: 700;
+  text-shadow: 0 0 12px rgba(0, 0, 255, 0.4);
+}
+
+.ui-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.page-transition {
+  position: fixed;
+  inset: 0;
+  background: #0000FF;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+  z-index: 9999;
+}
+.page-transition.show {
+  opacity: 1;
+}
+
+body.blue-screen .custom-cursor {
+  background: white !important;
+}
+
+@keyframes slideDownLeft {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDownRight {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.white-section {
+  position: relative;
+  z-index: 5;
+
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end; /* ВАЖНО */
+
+  padding: 200px 60px 60px;
+}
+
+.white-content {
+  max-width: 900px;
+  padding-left: 80px;
+  padding-right: 40px;
+}
+
+.white-content p {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 36px;
+  line-height: 1.2;
+  text-align: left;
+  color: #0000FF;
+}
+
+.content-section {
+  position: relative;
+  padding: 120px 60px;
+  z-index: 5;
+  background: transparent; /* ВАЖНО */
+}
+
+.content-text {
+  max-width: 900px;
+  font-size: 22px;
+  line-height: 1.6;
+}
+
+.druk {
+  font-family: 'Druk', sans-serif;
+  font-size: 28px;
+}
+
+
+
+.particle {
+  position: fixed;
+  font-family: 'Druk', sans-serif;
+  font-size: 28px;
+  color: #0000FF;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: explode 2s ease-out forwards;
+}
+
+@keyframes explode {
+  to {
+    transform:
+      translate(-50%, -50%)
+      translate(var(--x), var(--y))
+      rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* FOOTER */
+
+.footer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 80px;
+
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+
+  padding: 60px;
+}
+
+.footer-col p {
+  margin-bottom: 24px;
+  letter-spacing: 0.02em;
+}
+
+.footer-title {
+  font-family: 'Druk', sans-serif;
+  font-size: 30px;
+  margin-bottom: 20px;
+  text-transform: lowercase;
+}
+
+@media (max-width: 900px) {
+  .footer {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+}
+
+.footer-line {
+  display: block;
+  transition:
+    transform 0.8s cubic-bezier(.2,.8,.2,1),
+    opacity 0.8s ease;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+/* hover на колонку */
+.footer-col:hover .footer-line {
+  transform:
+    translate(
+      calc((var(--x) - 0.5) * 220px),
+      calc((var(--y) - 0.5) * 120px)
+    )
+    rotate(calc((var(--r) - 0.5) * 20deg));
+
+  opacity: 0;
+}
+
+.copyright {
+  text-align: center;
+  margin-top: 120px;
+  font-size: 11px;
+  color: #0000FF;
+}
+
+.logo span {
+  display: block;
+}
+.logo {
+  line-height: 0.8; /* или 1 */
+}
+
+.menu {
+  font-family: 'Druk', sans-serif !important;
+}
+
+body, .bottom-panel {
+  font-family: 'HSE Sans', sans-serif !important;
+}
+
+.logo:hover span {
+  color: #0000FF;
+}
+
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+} 
+
+.about-section {
+  max-width: 1400px;
+  margin-top: 10vh; /* регулируешь тут */
+  padding: 0 60px;
+  position: relative;
+  overflow:visible;
+  z-index: 1;
+}
+
+.about-section p {
+  font-size: 56px;
+  line-height: 1.05;
+  letter-spacing: -0.4px;
+  color: black;
+  z-index: 1;
+  transition:
+    opacity .45s ease,
+    filter .55s ease;
+}
+
+
+.anno-line{
+  position:absolute;
+  height:4px;
+  background:#0000ff;
+  transform-origin:left center;
+  animation:lineBreath 4s ease-in-out infinite;
+}
+
+@keyframes lineBreath{
+  0%,100%{
+    opacity:.7;
+    scale:.9;
+  }
+  50%{
+    opacity:1;
+    scale:1;
+  }
+}
+
+
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.menu-toggle {
+  font-family: 'Druk', sans-serif;
+  font-size: 20px;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.menu-toggle:hover {
+  color: #0000FF;
+}
+
+.menu-toggle {
+  font-family: 'Druk', sans-serif;
+  font-size: 20px;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.menu-toggle:hover {
+  color: #0000FF;
+}
+
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+
+  background: white;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  gap: 30px;
+
+  font-family: 'Druk', sans-serif;
+  font-size: 48px;
+
+  opacity: 0;
+  pointer-events: none;
+
+  transition: opacity 0.4s ease;
+
+  z-index: 999;
+}
+
+.menu-overlay a {
+  text-decoration: none;
+  color: black;
+}
+
+.menu-overlay a:hover {
+  color: #0000FF;
+}
+
+.menu-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+
+  width: 320px;
+  height: 100vh;
+
+  padding: 140px 40px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  font-family: 'Druk', sans-serif;
+  font-size: 42px;
+
+  opacity: 0;
+  pointer-events: none;
+
+  transition: opacity 0.4s ease;
+
+  z-index: 999;
+}
+
+.menu-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    to left,
+    rgba(255,255,255,0.96),
+    rgba(255,255,255,0.75) 40%,
+    rgba(255,255,255,0)
+  );
+
+  z-index: -1;
+}
+
+.menu-panel a {
+  text-decoration: none;
+  color: black;
+
+  transition: all 0.3s ease;
+}
+
+.menu-panel a:hover {
+  color: #0000FF;
+  transform: scale(1.15);
+}
+
+.menu-overlay a {
+  text-decoration: none;
+  color: black;
+}
+
+.menu-overlay a:hover {
+  color: #0000FF;
+}
+
+.menu-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lang-switch {
+  font-family: 'Druk', sans-serif;
+  font-size: 20px;
+}
+
+.lanf-switch a:hover {
+  color: #0000FF;
+}
+
+.menu-panel.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.menu-panel a {
+  text-decoration: none;
+  color: black;
+
+  transform: translateX(40px);
+  opacity: 0;
+
+  transition: all 0.4s ease;
+}
+
+.menu-panel.open a {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.menu-panel.open a:nth-child(1) { transition-delay: 0.05s; }
+.menu-panel.open a:nth-child(2) { transition-delay: 0.1s; }
+.menu-panel.open a:nth-child(3) { transition-delay: 0.15s; }
+.menu-panel.open a:nth-child(4) { transition-delay: 0.2s; }
+.menu-panel.open a:nth-child(5) { transition-delay: 0.25s; }
+
+
+
+
+
+.help-trigger {
+  position: fixed;
+
+  bottom: 30px;
+  left: 40px;
+
+  font-family: 'Druk', sans-serif;
+  font-size: 42px;
+
+  color: black;
+
+  cursor: pointer;
+  z-index: 100;
+
+  transition: all 0.3s ease;
+  opacity: 0;
+  transform: translateY(20px);
+
+  animation: fadeInUp 1s ease forwards;
+  animation-delay: 1s;
+
+  animation: fadeInUp 1s ease forwards, flicker 5s infinite;
+
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  48% { opacity: 1; }
+  50% { opacity: 0.6; }
+  52% { opacity: 1; }
+}
+
+
+@keyframes fadeInUp{
+  from{
+    opacity:0;
+    transform:translateY(12px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+/* hover эффект */
+.help-trigger:hover {
+  color: #0000FF;
+  transform: scale(1.2);
+}
+
+
+
+
+.sup:hover {
+  transform: scale(1.8) translateY(-6px);
+  color: #2222ff;
+}
+
+
+
+
+.page-content > *{
+  transition: opacity .35s ease;
+}
+
+
+
+.hero,
+.top-bar,
+#bgCanvas{
+  transition:
+    transform 1.4s cubic-bezier(.2,.8,.2,1),
+    filter 1.4s ease,
+    opacity 1.4s ease;
+}
+
+.info-panel {
+  position: fixed;
+  left: 40px;
+  bottom: 34px;
+  width: 320px;
+
+  z-index: 1500;
+
+  pointer-events: none;
+
+  transition: all 0.6s cubic-bezier(.2,.8,.2,1);
+}
+
+
+.info-block {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.5s ease;
+}
+
+body.menu-open .info-block {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.menu-open .info-block:nth-child(1) { transition-delay: 0.1s; }
+body.menu-open .info-block:nth-child(2) { transition-delay: 0.2s; }
+body.menu-open .info-block:nth-child(3) { transition-delay: 0.3s; }
+
+
+.info-block{
+  margin-bottom:18px;
+}
+
+.info-title{
+  font-family:'Druk',sans-serif;
+  font-size:18px;
+  margin-bottom:6px;
+  text-transform:lowercase;
+}
+
+.info-panel a{
+  color:#000;
+  text-decoration:none;
+}
+
+.info-panel a:hover{
+  color:#0000FF;
+}
+
+
+.intro-text{
+  position:fixed;
+  inset:0;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  z-index: 200;
+  pointer-events:none;
+
+  font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight:500;
+
+  font-size:clamp(56px, 9vw, 148px);
+  line-height:.92;
+  letter-spacing:-0.04em;
+
+  color:#000;
+
+  text-align:center;
+}
+
+.front-cube{
+  position:fixed;
+  width:22px;
+  height:22px;
+  background:#0000FF;
+  z-index:700;
+  pointer-events:none;
+}
+
+.intro-text{
+  transition: none;
+  will-change: transform, opacity;
+  position: absolute;
+}
+
+
+.guide-text{
+  position:absolute;
+  left:60px;
+  top:50%;
+
+  display:block;
+  text-align:left;
+
+  z-index:520;
+  pointer-events:none;
+
+  font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight:500;
+
+  font-size:clamp(24px, 2.7vw, 48px);
+  line-height:1.02;
+  letter-spacing:-0.03em;
+
+  color:#000;
+
+  opacity:1;
+  transform: translateY(-50%) translateX(0);
+
+  transition: none;
+}
+
+
+
+
+.menu-inline {
+  display: flex;
+  gap: 30px;
+
+  font-family: 'Druk', sans-serif;
+  font-size: 18px;
+
+  opacity: 0;
+  transform: translateY(-20px);
+
+  pointer-events: none;
+
+  transition: all 0.4s ease;
+}
+
+.menu-inline a {
+  text-decoration: none;
+  color: black;
+  white-space: nowrap;
+}
+
+.menu-inline a:hover {
+  color: #0000FF;
+}
+
+/* активное состояние */
+.menu-inline.open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.nav-arrow-right {
+  position: fixed;
+  right: 38px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  font-family: 'Druk';
+  z-index: 100;
+
+  opacity: 0.9;
+  transition: opacity 0.3s ease;
+}
+
+.arrow-line{
+  display:block;
+  font-size:42px;
+
+  animation: hintMove 1.6s ease-in-out infinite,
+             hintPulse 1.4s ease-in-out infinite;
+}
+
+.nav-arrow-right.hidden {
+  opacity: 0;
+  transform: translateY(-50%) translateX(40px);
+  pointer-events: none;
+}
+
+.nav-arrow-right:hover {
+  opacity: 1;
+}
+
+.scene-wrapper{
+  position: relative;
+  width: 100vw; /* потому что есть меню справа */
+  height: 100vh;
+  display: flex;
+}
+
+.hero,
+.menu-space,
+.content-section,
+.footer{
+  width: 100vw;
+  flex-shrink: 0;
+}
+.menu-space {
+background: transparent;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+}
+
+.space-text {
+  position: absolute;
+  font-family: "Helvetica Neue", Arial;
+  font-size: 80px;
+  line-height: 0.9;
+}
+
+.arrow-line{
+  display:block;
+  animation: hintMove 1.6s ease-in-out infinite;
+  animation: hintPulse 1.4s ease-in-out infinite;
+  font-size:42px;
+}
+
+.menu-space-left {
+  position: absolute;
+  top: 0;
+  left: -100vw;
+
+  width: 100vw;
+  height: 100vh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  z-index: 5;
+}
+
+.nav-arrow-left {
+  position: fixed;
+  left: 38px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  font-family: 'Druk';
+  z-index: 100;
+
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.menu-item {
+  font-family: 'Druk', sans-serif;
+  font-size: 48px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  color: black;
+
+  z-index: 5000;
+  position: fixed;
+  pointer-events: auto !important;
+
+  /* ❌ УБИРАЕМ transition полностью */
+}
+
+body.menu-open .menu-item {
+  opacity: 1 !important;
+}
+
+.menu-label:hover {
+  color: #0000FF;
+}
+
+.menu-item:visited {
+  color: black;
+}
+
+.menu-item:active {
+  color: black;
+}
+
+.menu-item,
+.menu-item a {
+  text-decoration: none;
+}
+
+.menu-label {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.5s ease;
+}
+
+.menu-ui {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+body.menu-open .menu-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.menu-open #menu-collection .menu-label { transition-delay: 0.1s; }
+body.menu-open #menu-projects   .menu-label { transition-delay: 0.2s; }
+body.menu-open #menu-archive    .menu-label { transition-delay: 0.3s; }
+body.menu-open #menu-main .menu-label {
+  transition-delay: 0.4s;
+}
+
+
+/* INFO */
+body.menu-open .info-block:nth-child(1) { transition-delay: 0.5s; }
+body.menu-open .info-block:nth-child(2) { transition-delay: 0.6s; }
+body.menu-open .info-block:nth-child(3) { transition-delay: 0.7s; }
+
+body:not(.menu-open) .menu-label {
+  transition-delay: 0s !important;
+}
+
+.menu-label:hover {
+  color: #0000FF;
+}
+
+.scene-wrapper {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+body.menu-open .scene-wrapper {
+  filter: blur(4px) brightness(0.85);
+}
+
+body.menu-open #bgCanvas{
+  filter: blur(4px) brightness(0.85);
+}
+
+.text-artwork {
+  width: 760px;
+  position: absolute;
+  z-index: 4;
+}
+
+.text-content {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 34px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #000;
+}
+
+@keyframes hintMove{
+  0%,100%{
+    transform:translateX(0);
+    opacity:.55;
+  }
+  50%{
+    transform:translateX(10px);
+    opacity:1;
+  }
+}
+
+@keyframes hintPulse{
+  0%,100%{ transform:translateX(0); }
+  50%{ transform:translateX(6px); }
+}
+
+.gallery-highlight{
+  color:#0000FF;
+}
+
+.right-text-block{
+  width:760px;
+}
+
+.text-quote{
+  margin-top:40px;
+
+  font-family: Helvetica, Arial, sans-serif;
+  font-size:34px;
+  line-height:1.08;
+
+  max-width:640px;
+
+  padding-left:20px;
+
+  border-left:3px solid #0000FF;
+}
+
+.text-second{
+  position:absolute;
+  z-index:4;
+}
+
+.collection-stats{
+  position:absolute;
+
+  left:-850px;
+  top:420px;
+
+  width:720px;
+}
+
+.stats-title{
+  font-size:54px;
+  line-height:.95;
+
+  margin-bottom:60px;
+
+  letter-spacing:-0.03em;
+}
+
+.stats-grid{
+  display:grid;
+
+  grid-template-columns:1fr 1fr;
+
+  gap:70px;
+}
+
+.stats-item{
+  font-size:30px;
+  line-height:1.05;
+
+  letter-spacing:-0.03em;
+}
+
+.about-images{
+  position:absolute;
+
+  width:720px;
+  height:760px;
+
+  z-index:5;
+}
+
+.about-image{
+  position:absolute;
+
+  width:340px;
+
+  
+}
+
+.about-image img{
+  width:100%;
+  display:block;
+
+  box-shadow:
+    0 20px 60px rgba(0,0,0,.14);
+
+  transition:
+  transform .6s cubic-bezier(.2,.8,.2,1);
+
+will-change: transform;
+}
+
+.about-images{
+  pointer-events:auto;
+}
+
+.about-image{
+  pointer-events:auto;
+}
+
+.text-artwork,
+.intro-text,
+.guide-text{
+  pointer-events:none;
+}
+
+.about-images,
+.about-image,
+.about-image img{
+  pointer-events:auto;
+}
+
+
+</style>
+
+</head>
+<body class="loading">
+
+<div class="scene-wrapper">
+
+  <div class="scene">
+    <div class="space-text intro-text">
+      THIS IS VIRTUAL SPACE
+    </div>
+
+    <div class="space-text guide-text">
+      TO EXPLORE THE SPACE<br>
+      PRESS THE BIGGEST CUBE
+    </div>
+  </div>
+
+  <div class="space-text text-artwork" id="about-text">
+  <div class="text-content">
+    This project explores a virtual spatial interface designed as a digital environment for an art gallery.
+
+    <br><br>
+
+    A central blue cube acts as both an object and an entry point, guiding the user into a space where navigation is driven by movement rather than traditional UI. Text elements exist within the same spatial system as the scene, while the menu and information panel remain fixed, creating a contrast between navigable space and interface.
+
+    <br><br>
+
+    The project investigates how a gallery can exist beyond physical boundaries, turning navigation into an experience and allowing digital space to feel tactile, immersive, and responsive.
+  </div>
+  <div class="space-text text-artwork right-text-block"
+     id="collection-text">
+
+  <div class="text-content">
+
+    <span class="gallery-highlight">
+      HSE ART GALLERY
+    </span>
+
+    is a contemporary art gallery based at the
+    HSE School of Design — a platform dedicated
+    to the development and support of emerging
+    art practices.
+
+  </div>
+
+  <div class="text-quote">
+
+    Founded in 2018,
+    <span class="gallery-highlight">
+      HSE ART GALLERY
+    </span>
+
+    was created as a platform supporting
+    emerging artistic practices.
+
+  </div>
+
+</div>
+
+
+<div class="space-text text-artwork text-second"
+     id="collection-text-2">
+
+  <div class="text-content">
+
+    <span class="gallery-highlight">
+      HSE ART GALLERY
+    </span>
+
+    has realized more than 50 exhibition
+    projects including collaborations
+    with museums and cultural institutions.
+
+  </div>
+
+  <div class="artwork text-artwork text-second">
+
+  <div class="text-content">
+
+    <span class="gallery-highlight">HSE ART GALLERY</span> as a space whose primary mission is to support students in taking their first professional steps. Since then, the gallery has realized more than 50 exhibition projects, including collaborations with partner institutions such as the Moscow Museum of Modern Art.
+
+    <br><br>
+
+    Each new exhibition makes a significant contribution to the development of emerging artists, increasing their visibility both among audiences and within the professional art community.
+
+    <br><br>
+
+    The annual end-of-year exhibition format has also evolved into a large-scale presentation of works created by students, alumni, and faculty of the HSE School of Design. This yearly exhibition has become a major cultural event hosted at museum venues and accompanied by an extensive educational program.
+
+    <br><br>
+
+    Another important milestone in the development of <span class="gallery-highlight">HSE ART GALLERY</span> has been the launch of its commercial direction and regular participation in contemporary art fairs, allowing artists to build long-term relationships with collectors and other galleries.
+
+  </div>
+</div>
+
+</div>
+
+
+<div class="about-images"
+     id="collection-images">
+
+  <div class="about-image"
+       data-x="-40"
+       data-y="-20"
+       style="left:0; top:40px; z-index:1;">
+
+    <img src="img/about1.jpg">
+
+  </div>
+
+  <div class="about-image"
+       data-x="50"
+       data-y="-30"
+       style="left:300px; top:0; z-index:2;">
+
+    <img src="img/about2.jpg">
+
+  </div>
+
+  <div class="about-image"
+       data-x="-50"
+       data-y="40"
+       style="left:120px; top:320px; z-index:3;">
+
+    <img src="img/about3.jpg">
+
+  </div>
+
+</div>
+</div>
+
+
+</div>
+
+<div class="page-content">
+<div class="custom-cursor"></div>
+
+<div class="exit-button">EXIT</div>
+
+
+<div class="top-bar">
+  <div class="logo">
+    <span class="line1">HSE ART</span>
+    <span class="line2">GALLERY³</span>
+  </div>
+
+  <div class="nav-right">
+
+    <div class="lang-switch">
+      <span class="lang active">EN</span>
+      <span>/</span>
+      <span class="lang">RU</span>
+    </div>
+
+  </div>
+</div>
+
+
+<section class="hero">
+  <canvas id="bgCanvas"></canvas>
+
+</section>
+
+
+<div class="menu-ui">
+<a href="collection.html" class="space-text menu-item" id="menu-collection">
+  <span class="menu-label">COLLECTION</span>
+</a>
+
+<a href="projects.html" class="space-text menu-item" id="menu-projects">
+  <span class="menu-label">PROJECTS</span>
+</a>
+
+<a href="archive.html" class="space-text menu-item" id="menu-archive">
+  <span class="menu-label">ARCHIVE</span>
+</a>
+
+<a href="index.html"
+   class="space-text menu-item"
+   id="menu-main">
+  <span class="menu-label">MAIN</span>
+</a>
+
+
+<div class="info-panel">
+
+  <div class="info-block">
+    <div class="info-title">galleries</div>
+    MALAYA PIONERSKAYA ST., 12<br>
+    METRO PAVELETSKAYA
+  </div>
+
+  <div class="info-block">
+    <div class="info-title">info</div>
+    12:00–20:00<br>
+    TUESDAY–SUNDAY<br>
+    FREE ADMISSION
+  </div>
+
+  <div class="info-block">
+    <div class="info-title">contacts</div>
+    GALLERY@HSE.RU<br>
+    INSTAGRAM<br>
+    TELEGRAM
+  </div>
+
+</div>
+
+</div>
+
+<div class="nav-arrow-left">
+  <span class="arrow-line">←</span>
+</div>
+
+<div class="nav-arrow-right">
+  <span class="arrow-line">→</span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+
+
+
+let isDraggingCube = false;
+let cubeMouseDown = false;
+let cubeMoved = false;
+const bgCanvas = document.getElementById("bgCanvas");
+const ctx = bgCanvas.getContext("2d");
+
+const customCursor = document.querySelector(".custom-cursor");
+
+function resizeCanvas(){
+  bgCanvas.width = innerWidth;
+  bgCanvas.height = innerHeight;
+}
+resizeCanvas();
+window.addEventListener("click", (e) => {
+
+  if(
+    e.target.closest(".menu-panel") ||
+    e.target.closest(".menu-toggle") ||
+    e.target.closest(".top-bar")
+    
+  ) return;
+
+  blastX = e.clientX;
+  blastY = e.clientY;
+  blastPower = 1;
+  blastHold = 12;
+
+  // проверяем клик по кубу
+raycaster.setFromCamera(mouse, camera);
+const intersects = raycaster.intersectObject(cube);
+
+if (intersects.length > 0) {
+
+  // переводим экранные координаты в 3D
+  const point = intersects[0].point;
+
+  cubeTargetOffset.x = point.x;
+  cubeTargetOffset.y = point.y;
+}
+});
+addEventListener("resize",resizeCanvas);
+
+const video = null;
+const cameraEnabled = false;
+
+const temp = document.createElement("canvas");
+const tctx = temp.getContext("2d");
+
+let frameTick = 0;
+
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+
+window.addEventListener("mousemove", (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+let blastX = -9999;
+let blastY = -9999;
+
+let blastPower = 0;
+let blastHold = 0;
+
+/* ========================= */
+/* CLICK ON BACKGROUND ONLY */
+/* ========================= */
+window.addEventListener("click", (e) => {
+
+  if(
+    e.target.closest(".menu-panel") ||
+    e.target.closest(".menu-toggle") ||
+    e.target.closest(".top-bar") ||
+    e.target.closest(".footer") ||
+    e.target.closest(".help-trigger") ||
+    e.target.closest(".contacts-trigger")
+  ) return;
+
+  blastX = e.clientX;
+  blastY = e.clientY;
+
+  blastPower = 1;
+  blastHold = 14;
+});
+
+
+/* ========================= */
+/* BACKGROUND DRAW */
+/* ========================= */
+function drawBG(){
+
+  requestAnimationFrame(drawBG);
+
+  temp.width = 180;
+  temp.height = 135;
+
+  tctx.clearRect(0,0,temp.width,temp.height);
+  tctx.fillStyle = "white";
+  tctx.fillRect(0,0,temp.width,temp.height);
+
+  ctx.clearRect(0,0,bgCanvas.width,bgCanvas.height);
+
+  ctx.fillStyle = "rgba(150,150,150,0.42)";
+  ctx.font = "8px Arial";
+  ctx.textAlign = "center";
+
+  const scaleX = bgCanvas.width / temp.width;
+  const scaleY = bgCanvas.height / temp.height;
+
+  for(let y=0; y<temp.height; y+=2){
+    for(let x=0; x<temp.width; x+=2){
+
+      /* плотность паттерна */
+      if((x + y) % 4 < 3){
+
+        let px = x * scaleX;
+        let py = y * scaleY;
+
+        /* ===================== */
+        /* MOUSE REPEL EFFECT   */
+        /* ===================== */
+        const dx = px - mouseX;
+        const dy = py - mouseY;
+
+        const dist = Math.sqrt(dx*dx + dy*dy);
+
+        const radius = 180;
+
+        if(dist < radius){
+
+          const force =
+            Math.pow((radius - dist) / radius, 1.6);
+
+          const power = 18;
+
+          px += (dx / (dist + 0.1)) * force * power;
+          py += (dy / (dist + 0.1)) * force * power;
+        }
+
+        ctx.fillText("3", px, py);
+      }
+    }
+  }
+}
+
+drawBG();
+
+
+const raycaster = new THREE.Raycaster();
+let sceneMouseX = 0;
+let sceneMouseY = 0;
+
+window.addEventListener("mousemove",(e)=>{
+
+  sceneMouseX =
+    (e.clientX / window.innerWidth) * 2 - 1;
+
+  sceneMouseY =
+    (e.clientY / window.innerHeight) * 2 - 1;
+
+});
+console.log("script loaded");
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  50,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+  
+);
+
+const mouse = new THREE.Vector2();
+
+
+window.addEventListener("mousemove", (event) => {
+  mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+});
+
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+
+const infoPanel = document.querySelector(".info-panel");
+const introText = document.querySelector(".intro-text");
+const guideText = document.querySelector(".guide-text");
+
+// ===== SPACE OBJECTS =====
+const spaceItems = [];
+
+spaceItems.push({
+  el: introText,
+  x: window.innerWidth / 2,
+  y: window.innerHeight / 2,
+  z: 1
+});
+
+spaceItems.push({
+  el: guideText,
+  x: window.innerWidth * 1.2,
+  y: window.innerHeight * 0.6,
+  z: 1
+});
+
+const aboutText = document.getElementById("about-text");
+const collectionText =
+  document.getElementById("collection-text");
+
+const collectionText2 =
+  document.getElementById("collection-text-2");
+
+const collectionImages =
+  document.getElementById("collection-images");
+
+spaceItems.push({
+  el: aboutText,
+  x: window.innerWidth * -0.5,  // слева
+  y: window.innerHeight * 0.7,
+  z: 1.1
+});
+
+spaceItems.push({
+  el: collectionText,
+
+  x: window.innerWidth * 1.25,
+  y: window.innerHeight * 0.45,
+
+  z: 1.05
+});
+
+spaceItems.push({
+  el: collectionText2,
+
+  x: window.innerWidth * 1,
+  y: window.innerHeight * 1.25,
+
+  z: 1.02
+});
+
+spaceItems.push({
+  el: collectionImages,
+
+  x: window.innerWidth * 1.6,
+  y: window.innerHeight * 0.85,
+
+  z: 0.96
+});
+
+spaceItems.push({
+  el: document.getElementById("menu-collection"),
+  x: 40,
+  y: window.innerHeight * 0.22,
+  z: 1
+});
+
+spaceItems.push({
+  el: document.getElementById("menu-projects"),
+  x: 40,
+  y: window.innerHeight * 0.30,
+  z: 1
+});
+
+
+spaceItems.push({
+  el: document.getElementById("menu-archive"),
+  x: 40,
+  y: window.innerHeight * 0.38,
+  z: 1
+});
+
+spaceItems.push({
+  el: document.getElementById("menu-main"),
+  x: 40,
+  y: window.innerHeight * 0.46,
+  z: 1
+});
+
+let menuOpen = false;
+let cubeBaseOffset = new THREE.Vector3(0, 0, 0);
+let miniCubeOffset = new THREE.Vector3(0, 0, 0);
+
+
+/* ================================================= */
+/* MINI CUBES — ВСТАВЬ ПОСЛЕ СОЗДАНИЯ ОСНОВНОГО КУБА */
+/* ================================================= */
+
+
+let menuForce = 0;
+
+
+
+renderer.setClearColor(0x000000, 0);
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.querySelector(".hero").appendChild(renderer.domElement);
+renderer.domElement.style.position = "fixed";
+renderer.domElement.style.top = "0";
+renderer.domElement.style.left = "0";
+renderer.domElement.style.pointerEvents = "none";
+renderer.domElement.style.zIndex = "6000";
+
+
+
+
+const geometry = new THREE.BoxGeometry();
+const material = new THREE.MeshStandardMaterial({
+  color: 0x0000FF,
+
+  emissive: 0x0000FF,
+
+  emissiveIntensity: 4,
+
+  metalness: 0.3,
+
+  roughness: 0.12
+});
+
+const light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(2, 2, 5);
+scene.add(light);
+
+const ambient = new THREE.AmbientLight(0xffffff, 0.4);
+scene.add(ambient);
+
+const cube = new THREE.Mesh(geometry, material);
+
+scene.add(cube);
+
+const miniCubes = [];
+
+
+for(let i=0;i<10;i++){
+
+  const size = 0.18 + Math.random()*0.16;
+
+  const g = new THREE.BoxGeometry(size,size,size);
+  const m = new THREE.MeshBasicMaterial({
+    color:0x0000ff
+  });
+
+  const mc = new THREE.Mesh(g,m);
+
+  const px = (Math.random() - 0.5) * 11;   // ширина сцены
+  const py = (Math.random() - 0.5) * 6.5;  // высота сцены
+  const pz = -0.8 - Math.random()*5.5;
+mc.position.set(px, py, pz);
+
+  mc.userData = {
+    offsetX: 0,
+    offsetY: 0,
+    targetX: 0,
+    targetY: 0,
+    baseX:px,
+    baseY:py,
+    baseZ:pz,
+    dx: (Math.random() - 0.5) * 0.05,
+    dy: (Math.random() - 0.5) * 0.05,
+    
+
+  off:Math.random()*10,
+  scale:0.8 + Math.random()*0.5,
+
+  rotX:0.003 + Math.random()*0.012,
+  rotY:0.003 + Math.random()*0.012,
+  rotZ:0.001 + Math.random()*0.008,
+
+  };
+
+  scene.add(mc);
+  miniCubes.push(mc);
+}
+
+cube.scale.set(0.9, 0.9, 0.9);
+
+let explosionActive = false;
+let explosionX = 0;
+let explosionY = 0;
+let explosionRadius = 0;
+
+
+let enteringCube = false;
+let pageChanging = false;
+
+let scrollY = 0;
+let targetScrollY = 0;
+
+function updateCursorColor(isOverCube) {
+
+  customCursor.style.background =
+    isOverCube
+      ? "white"
+      : "#0000FF";
+
+}
+
+
+// слушаем движение мыши
+window.addEventListener("scroll", () => {
+  targetScrollY = window.scrollY;
+});
+
+let currentScroll = 0;
+let targetScroll = 0;
+let guideVisible = false;
+
+let worldOffsetX = 0;
+let worldOffsetY = 0;
+
+const rightMenu = document.querySelector(".menu-space");
+
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (document.body.classList.contains("loading")) {
+
+  requestAnimationFrame(() => {
+
+    document.body.classList.remove("loading");
+
+  });
+
+}
+
+
+
+let showRight = !hasDragged || dragCurrentX > -80;
+let showLeft = !hasDragged || dragCurrentX < 80;
+
+// ЕСЛИ МЕНЮ ОТКРЫТО — УБИРАЕМ СТРЕЛКИ
+if (menuOpen) {
+  showLeft = false;
+  showRight = false;
+}
+
+navArrowLeft.style.opacity = showLeft ? '0.7' : '0';
+
+navArrow.style.opacity = showRight ? '0.7' : '0';
+navArrow.style.pointerEvents = showRight ? 'auto' : 'none';
+
+  // ===== VIRTUAL SCROLL (основа всей логики) =====
+  currentScroll += (targetScroll - currentScroll) * 0.08;
+
+  // ===== GUIDE STATE =====
+  guideVisible = Math.abs(currentScroll) > 200;
+
+  // ===== ROTATION =====
+  if (enteringCube) {
+
+  cube.rotation.x += 0.002;
+  cube.rotation.y += 0.002;
+
+} else {
+
+  cube.rotation.x += 0.01;
+cube.rotation.y += 0.01;
+
+}
+
+  if (!isDragging) {
+
+  cube.position.x +=
+    (cubeBaseOffset.x - cube.position.x) * 0.12;
+
+  cube.position.y +=
+    (cubeBaseOffset.y - cube.position.y) * 0.12;
+
+}
+
+  // ===== SPACE DRAG (как в project1) =====
+dragCurrentX = dragTargetX;
+dragCurrentY = dragTargetY;
+
+
+
+// ===== MOVE SPACE OBJECTS =====
+spaceItems.forEach(item => {
+
+  let x, y;
+
+  if (item.el.classList.contains("menu-item")) {
+    // меню фиксированное
+    x = item.x;
+    y = item.y;
+  } else {
+    // всё остальное двигается
+    x = item.x + dragCurrentX * item.z;
+    y = item.y + dragCurrentY * item.z;
+  }
+
+  if (item.el.classList.contains("menu-item")) {
+    item.el.style.transform =
+      `translate3d(${x}px, ${y}px, 0) translate(0%, -50%)`;
+  } else {
+    item.el.style.transform =
+      `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+  }
+
+});
+
+const aboutImages =
+  document.querySelectorAll('.about-image');
+
+aboutImages.forEach(img => {
+
+  const rect =
+    img.getBoundingClientRect();
+
+  const cx =
+    rect.left + rect.width / 2;
+
+  const cy =
+    rect.top + rect.height / 2;
+
+  const dx =
+    mouseX - cx;
+
+  const dy =
+    mouseY - cy;
+
+  const dist =
+    Math.sqrt(dx * dx + dy * dy);
+
+  const radius = 420;
+
+  let force = 0;
+
+  if(dist < radius){
+
+    force =
+      (1 - dist / radius);
+
+  }
+
+  const ox =
+    parseFloat(img.dataset.x || 0);
+
+  const oy =
+    parseFloat(img.dataset.y || 0);
+
+  const inner =
+    img.querySelector('img');
+
+  inner.style.transform = `
+    translate3d(
+      ${dx * 0.06 * force + ox * force}px,
+      ${dy * 0.06 * force + oy * force}px,
+      0
+    )
+    rotate(${dx * 0.015 * force}deg)
+    scale(${1 + force * 0.04})
+  `;
+
+});
+
+  // ===== CUBE SCALE (реакция на guide) =====
+  if (guideVisible) {
+    const pulse = 1 + Math.sin(Date.now() * 0.004) * 0.25;
+
+    cube.scale.lerp(
+      new THREE.Vector3(pulse, pulse, pulse),
+      0.08
+    );
+  } else {
+    cube.scale.lerp(
+      new THREE.Vector3(1, 1, 1),
+      0.08
+    );
+  }
+
+
+
+  if (!enteringCube) {
+  camera.position.z = 6;
+}
+
+
+
+miniCubeOffset.lerp(
+  new THREE.Vector3(0, 0, 0),
+  0.08
+);
+
+  // ===== RAYCAST (hover эффект) =====
+  raycaster.setFromCamera(mouse, camera);
+
+  const cubePos = new THREE.Vector3();
+  cube.getWorldPosition(cubePos);
+
+
+miniCubes.forEach(c => {
+
+  const d = c.userData;
+
+
+  // ===== ИНЕРЦИЯ =====
+  d.dx *= 0.999;
+  d.dy *= 0.999;
+
+  // лёгкий шум движения
+d.dx += (Math.random() - 0.5) * 0.002;
+d.dy += (Math.random() - 0.5) * 0.002;
+
+  d.baseX += d.dx;
+  d.baseY += d.dy;
+
+  // ===== BOUNDS =====
+const boundsX = 8;   // ширина сцены
+const boundsY = 5;   // высота сцены
+
+if (d.baseX < -boundsX || d.baseX > boundsX) {
+  d.dx *= -1;
+}
+
+if (d.baseY < -boundsY || d.baseY > boundsY) {
+  d.dy *= -1;
+}
+
+
+  // ===== ПАРАЛЛАКС (через камеру, не напрямую) =====
+  const depth = 1 + Math.abs(d.baseZ) * 0.3;
+
+c.position.x = d.baseX;
+c.position.y = d.baseY;
+c.position.z = d.baseZ;
+
+
+  // ===== ВРАЩЕНИЕ =====
+  c.rotation.x += 0.002;
+  c.rotation.y += 0.003;
+
+});
+
+// =========================
+// ENTER CUBE
+// =========================
+
+if (enteringCube) {
+
+  // CAMERA PUSH
+  camera.position.z -= 0.16;
+  // MOVE CUBE TO CENTER
+
+cubeBaseOffset.x +=
+  (0 - cubeBaseOffset.x) * 0.08;
+
+cubeBaseOffset.y +=
+  (0 - cubeBaseOffset.y) * 0.08;
+
+cube.position.x +=
+  (cubeBaseOffset.x - cube.position.x) * 0.12;
+
+cube.position.y +=
+  (cubeBaseOffset.y - cube.position.y) * 0.12;
+
+  // MAIN CUBE
+  cube.position.x +=
+    (0 - cube.position.x) * 0.12;
+
+  cube.position.y +=
+    (0 - cube.position.y) * 0.12;
+
+  cube.position.z +=
+  (-0.4 - cube.position.z) * 0.14;
+
+  cube.scale.lerp(
+    new THREE.Vector3(8, 8, 8),
+    0.08
+  );
+
+  // ROTATION SLOW
+  cube.rotation.x *= 0.985;
+  cube.rotation.y *= 0.985;
+
+  // MINI CUBES
+  miniCubes.forEach(c => {
+
+    c.scale.multiplyScalar(0.96);
+
+    c.position.lerp(
+      cube.position,
+      0.04
+    );
+
+    if (Array.isArray(c.material)) {
+
+      c.material.forEach(mat => {
+        mat.transparent = true;
+        mat.opacity *= 0.92;
+      });
+
+    } else {
+
+      c.material.transparent = true;
+      c.material.opacity *= 0.92;
+
+    }
+
+  });
+
+  // UI FADE
+  topBar.style.opacity = 0;
+  infoPanel.style.opacity = 0;
+
+  introText.style.opacity = 0;
+  guideText.style.opacity = 0;
+
+  navArrow.style.opacity = 0;
+  navArrowLeft.style.opacity = 0;
+
+  // CURSOR
+  customCursor.style.background = "white";
+
+  // PAGE ENTER
+  if (
+    camera.position.z < 1.2 &&
+    !pageChanging
+  ) {
+
+    pageChanging = true;
+
+    renderer.setClearColor(0x0000FF, 1);
+
+    setTimeout(() => {
+
+      window.location.href =
+        "collection.html";
+
+    }, 180);
+
+  }
+
+}
+  // ===== RENDER =====
+  renderer.render(scene, camera);
+
+}
+const menuItems = document.querySelectorAll(".menu a");
+
+const menuState = new Map();
+
+menuItems.forEach(el => {
+  menuState.set(el, {
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0
+  });
+});
+
+
+window.addEventListener("resize", () => {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  frontRenderer.setSize(window.innerWidth, window.innerHeight);
+  frontCamera.aspect = window.innerWidth / window.innerHeight;
+  frontCamera.updateProjectionMatrix();
+});
+
+const logo = document.querySelector(".logo");
+const exitButton = document.querySelector(".exit-button");
+const topBar = document.querySelector(".top-bar");
+const bottomPanel = document.querySelector(".bottom-panel");
+
+const navArrow = document.querySelector(".nav-arrow-right");
+const navArrowLeft = document.querySelector(".nav-arrow-left");
+
+exitButton.addEventListener("click", (event) => {
+  event.stopPropagation();
+});
+
+const menu = document.querySelector(".menu");
+
+logo.addEventListener("click", () => {
+  menuOpen = !menuOpen;
+  document.body.classList.toggle("menu-open", menuOpen);
+});
+
+window.addEventListener("click", (e) => {
+
+  // если меню закрыто — ничего
+  if (!menuOpen) return;
+
+  // клик внутри меню
+  if (
+    e.target.closest(".menu-item") ||
+    e.target.closest(".logo") ||
+    e.target.closest(".info-panel")
+  ) return;
+
+  // закрываем меню
+  menuOpen = false;
+
+  document.body.classList.remove("menu-open");
+
+});
+
+let dragTargetX = 0;
+let dragTargetY = 0;
+let dragCurrentX = 0;
+let dragCurrentY = 0;
+
+let isDragging = false;
+let hasDragged = false; // ← ВОТ СЮДА
+let startX = 0;
+let startY = 0;
+
+window.addEventListener("mousedown", (e) => {
+
+   if (enteringCube) return;
+
+  if (e.target.closest("a")) return;
+
+  if (e.target.closest("a")) return;
+
+  raycaster.setFromCamera(mouse, camera);
+
+  const intersects =
+    raycaster.intersectObject(cube);
+
+  if (intersects.length > 0) {
+
+    cubeMouseDown = true;
+    cubeMoved = false;
+
+    isDraggingCube = true;
+
+    startX = e.clientX;
+    startY = e.clientY;
+
+    return;
+  }
+
+  // DRAG SPACE
+  isDragging = true;
+
+  startX = e.clientX;
+  startY = e.clientY;
+
+});
+
+window.addEventListener("mouseup", () => {
+
+  // CLICK ON CUBE
+  if (
+    cubeMouseDown &&
+    !cubeMoved &&
+    !enteringCube
+  ) {
+
+    enteringCube = true;
+
+  }
+
+  isDragging = false;
+  isDraggingCube = false;
+
+  cubeMouseDown = false;
+
+});
+
+window.addEventListener("mousemove", (e) => {
+
+  // ===== DRAG CUBE =====
+if (isDraggingCube && !isDragging) {
+
+  const moveDistance =
+    Math.hypot(
+      e.clientX - startX,
+      e.clientY - startY
+    );
+
+  if (moveDistance > 6) {
+    cubeMoved = true;
+  }
+
+  const nx =
+    (e.clientX / window.innerWidth) * 2 - 1;
+
+  const ny =
+    -(e.clientY / window.innerHeight) * 2 + 1;
+
+  const vector =
+    new THREE.Vector3(nx, ny, 0);
+
+  vector.unproject(camera);
+
+  const dir =
+    vector.sub(camera.position).normalize();
+
+  const distance =
+    (0 - camera.position.z) / dir.z;
+
+  const pos =
+    camera.position.clone().add(
+      dir.multiplyScalar(distance)
+    );
+
+  cubeBaseOffset.x = pos.x;
+  cubeBaseOffset.y = pos.y;
+
+  return;
+}
+if (isDraggingCube) return;
+  // ===== DRAG SPACE =====
+  if (!isDragging) return;
+
+  hasDragged = true;
+
+  const dx = e.clientX - startX;
+  const dy = e.clientY - startY;
+
+  dragTargetX += dx * 1.2;
+  dragTargetY += dy * 1.2;
+
+  startX = e.clientX;
+  startY = e.clientY;
+});
+
+animate();
+
+</script>
+
+<script>
+/* FRONT SCENE */
+const frontScene = new THREE.Scene();
+
+const frontCamera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+);
+
+frontCamera.position.z = 5;
+
+const frontRenderer = new THREE.WebGLRenderer({
+  alpha:true,
+  antialias:true
+});
+
+frontRenderer.setSize(window.innerWidth, window.innerHeight);
+frontRenderer.setClearColor(0x000000,0);
+
+document.body.appendChild(frontRenderer.domElement);
+
+frontRenderer.domElement.style.position = "fixed";
+frontRenderer.domElement.style.top = "0";
+frontRenderer.domElement.style.left = "0";
+frontRenderer.domElement.style.pointerEvents = "none";
+frontRenderer.domElement.style.zIndex = "2500";
+
+/* create cubes */
+const frontCubes = [];
+
+for(let i=0;i<3;i++){
+
+  const g = new THREE.BoxGeometry(
+    0.28 + Math.random()*0.14,
+    0.28 + Math.random()*0.14,
+    0.28 + Math.random()*0.14
+  );
+
+  const m = new THREE.MeshBasicMaterial({
+    color:0x0000ff
+  });
+
+  const c = new THREE.Mesh(g,m);
+
+  c.position.set(
+    2.8 + Math.random()*2.6,
+    (Math.random()-0.5)*2.4,
+    -0.5 - Math.random()*1.5
+  );
+
+  c.userData = {
+    ox:c.position.x,
+    oy:c.position.y,
+    oz:c.position.z,
+    speed:0.6 + Math.random()*0.8,
+    off:Math.random()*10
+  };
+
+  frontScene.add(c);
+  frontCubes.push(c);
+}
+</script>
+
+<script>
+setInterval(() => {
+  document.querySelectorAll('.sup').forEach(el => {
+    const x = (Math.random() - .5) * 6;
+    const y = (Math.random() - .5) * 6;
+
+    el.style.transform =
+      `translate(${x}px, ${y}px)`;
+  });
+}, 2200);
+</script>
+
+
+<script>
+
+
+
+let cursorX = mouseX;
+let cursorY = mouseY;
+
+window.addEventListener("mousemove", (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+function animateCursor(){
+
+  cursorX = mouseX;
+  cursorY = mouseY;
+
+  customCursor.style.left = cursorX + "px";
+  customCursor.style.top  = cursorY + "px";
+
+  requestAnimationFrame(animateCursor);
+}
+
+
+animateCursor();
+
+</script>
+
+
+<!-- ЗАМЕНИ текущий script info-panel полностью -->
+
+
+
+</body>
+</html>

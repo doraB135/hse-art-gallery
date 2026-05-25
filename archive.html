@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Archive</title>
+
+<style>
+html{
+  scroll-behavior:smooth;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+overflow: hidden;
+  display: block;
+  flex-direction: column;
+
+  cursor: none;
+  font-family: 'HSE Sans', sans-serif;
+}
+@font-face {
+  font-family: 'HSE Sans';
+  src: url('fonts/HSESans-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+}
+  
+  
+.hero {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+
+
+.menu {
+  font-family: 'HSE Sans', sans-serif;
+}
+
+
+.menu-space {
+  position: absolute;
+  top: 0;
+  left: 100vw;
+
+  width: 100vw;
+  height: 100vh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: white;
+  z-index: 5;
+}
+
+.menu-content {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+
+  font-family: 'Druk', sans-serif;
+  font-size: 48px;
+}
+
+.menu-content a {
+  text-decoration: none;
+  color: black;
+  transition: all 0.3s ease;
+}
+
+.menu-content a:hover {
+  color: #0000FF;
+  transform: translateX(10px);
+}
+
+#whiteCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.white-content {
+  position: relative;
+  z-index: 2;
+}
+
+
+/* наш курсор */
+.custom-cursor {
+  position: fixed;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #0000FF; /* синий как куб */
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  transition: background 0.2s ease;
+}
+
+
+
+@font-face {
+  font-family: 'Druk';
+  src: url('fonts/DrukCyr-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+}
+
+#pixelCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+.hero canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+}
+
+.cube-wrapper {
+  position: absolute;
+  z-index: 10;
+}
+
+* {
+  cursor: none !important;
+}
+.exit-button {
+  position: fixed;
+  top: 30px;
+  right: 40px;
+  font-family: Tahoma, Verdana, "MS Sans Serif", sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: white;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+  z-index: 5;
+}
+
+.exit-button.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* ===== TOP BAR ===== */
+
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 40px 40px;
+  box-sizing: border-box;
+
+  z-index: 2000;
+  pointer-events: none;
+}
+
+.logo {
+  font-family: 'Druk', sans-serif;
+  font-size: 42px;
+  letter-spacing: 1px;
+  opacity: 0;
+  transform: translateY(-40px);
+  animation: slideDownLeft 1s ease forwards;
+}
+
+.logo,
+.nav-right,
+.lang-switch{
+  pointer-events: auto;
+}
+
+.page-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.menu {
+  display: flex;
+  gap: 40px;
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 22px;
+  letter-spacing: 1px;
+
+  opacity: 0;
+  transform: translateY(-40px);
+  animation: slideDownRight 1s ease forwards;
+  animation-delay: 0.2s;
+}
+
+.menu a {
+  text-decoration: none;
+  color: black;
+  transition: opacity 0.3s ease;
+}
+
+.menu a:hover {
+  color: #0000FF;
+}
+
+
+.bottom-panel.show {
+  bottom: 30px;
+  opacity: 1;
+}
+
+.panel-text {
+  transition: opacity 0.5s ease;
+  color: #000000;
+}
+
+.panel-text.fade-out {
+  opacity: 0;
+}
+
+.highlight {
+  color: #0000FF;
+  font-weight: 700;
+  text-shadow: 0 0 12px rgba(0, 0, 255, 0.4);
+}
+
+.ui-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.page-transition {
+  position: fixed;
+  inset: 0;
+  background: #0000FF;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+  z-index: 9999;
+}
+.page-transition.show {
+  opacity: 1;
+}
+
+body.blue-screen .custom-cursor {
+  background: white !important;
+}
+
+@keyframes slideDownLeft {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideDownRight {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.white-section {
+  position: relative;
+  z-index: 5;
+
+  min-height: 100vh;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end; /* ВАЖНО */
+
+  padding: 200px 60px 60px;
+}
+
+.white-content {
+  max-width: 900px;
+  padding-left: 80px;
+  padding-right: 40px;
+}
+
+.white-content p {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 36px;
+  line-height: 1.2;
+  text-align: left;
+  color: #0000FF;
+}
+
+.content-section {
+  position: relative;
+  padding: 120px 60px;
+  z-index: 5;
+  background: transparent; /* ВАЖНО */
+}
+
+.content-text {
+  max-width: 900px;
+  font-size: 22px;
+  line-height: 1.6;
+}
+
+.druk {
+  font-family: 'Druk', sans-serif;
+  font-size: 28px;
+}
+
+
+
+.particle {
+  position: fixed;
+  font-family: 'Druk', sans-serif;
+  font-size: 28px;
+  color: #0000FF;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: explode 2s ease-out forwards;
+}
+
+@keyframes explode {
+  to {
+    transform:
+      translate(-50%, -50%)
+      translate(var(--x), var(--y))
+      rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* FOOTER */
+
+.footer {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 80px;
+
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+
+  font-family: 'HSE Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+
+  padding: 60px;
+}
+
+.footer-col p {
+  margin-bottom: 24px;
+  letter-spacing: 0.02em;
+}
+
+.footer-title {
+  font-family: 'Druk', sans-serif;
+  font-size: 30px;
+  margin-bottom: 20px;
+  text-transform: lowercase;
+}
+
+@media (max-width: 900px) {
+  .footer {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+}
+
+.footer-line {
+  display: block;
+  transition:
+    transform 0.8s cubic-bezier(.2,.8,.2,1),
+    opacity 0.8s ease;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+/* hover на колонку */
+.footer-col:hover .footer-line {
+  transform:
+    translate(
+      calc((var(--x) - 0.5) * 220px),
+      calc((var(--y) - 0.5) * 120px)
+    )
+    rotate(calc((var(--r) - 0.5) * 20deg));
+
+  opacity: 0;
+}
+
+.copyright {
+  text-align: center;
+  margin-top: 120px;
+  font-size: 11px;
+  color: #0000FF;
+}
+
+.logo span {
+  display: block;
+}
+.logo {
+  line-height: 0.8; /* или 1 */
+}
+
+.menu {
+  font-family: 'Druk', sans-serif !important;
+}
+
+body, .bottom-panel {
+  font-family: 'HSE Sans', sans-serif !important;
+}
+
+.logo:hover span {
+  color: #0000FF;
+}
+
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+
+  transition:
+    filter .45s ease;
+}
+
+.about-section {
+  max-width: 1400px;
+  margin-top: 10vh; /* регулируешь тут */
+  padding: 0 60px;
+  position: relative;
+  overflow:visible;
+  z-index: 1;
+}
+
+.about-section p {
+  font-size: 56px;
+  line-height: 1.05;
+  letter-spacing: -0.4px;
+  color: black;
+  z-index: 1;
+  transition:
+    opacity .45s ease,
+    filter .55s ease;
+}
+
+
+.anno-line{
+  position:absolute;
+  height:4px;
+  background:#0000ff;
+  transform-origin:left center;
+  animation:lineBreath 4s ease-in-out infinite;
+}
+
+@keyframes lineBreath{
+  0%,100%{
+    opacity:.7;
+    scale:.9;
+  }
+  50%{
+    opacity:1;
+    scale:1;
+  }
+}
+
+
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.menu-toggle {
+  font-family: 'Druk', sans-serif;
+  font-size: 20px;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.menu-toggle:hover {
+  color: #0000FF;
+}
+
+.menu-toggle {
+  font-family: 'Druk', sans-serif;
+  font-size: 20px;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.menu-toggle:hover {
+  color: #0000FF;
+}
+
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+
+  background: white;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  gap: 30px;
+
+  font-family: 'Druk', sans-serif;
+  font-size: 48px;
+
+  opacity: 0;
+  pointer-events: none;
+
+  transition: opacity 0.4s ease;
+
+  z-index: 999;
+}
+
+.menu-overlay a {
+  text-decoration: none;
+  color: black;
+}
+
+.menu-overlay a:hover {
+  color: #0000FF;
+}
+
+.menu-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+
+  width: 320px;
+  height: 100vh;
+
+  padding: 140px 40px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  font-family: 'Druk', sans-serif;
+  font-size: 42px;
+
+  opacity: 0;
+  pointer-events: none;
+
+  transition: opacity 0.4s ease;
+
+  z-index: 999;
+}
+
+.menu-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    to left,
+    rgba(255,255,255,0.96),
+    rgba(255,255,255,0.75) 40%,
+    rgba(255,255,255,0)
+  );
+
+  z-index: -1;
+}
+
+.menu-panel a {
+  text-decoration: none;
+  color: black;
+
+  transition: all 0.3s ease;
+}
+
+.menu-panel a:hover {
+  color: #0000FF;
+  transform: scale(1.15);
+}
+
+.menu-overlay a {
+  text-decoration: none;
+  color: black;
+}
+
+.menu-overlay a:hover {
+  color: #0000FF;
+}
+
+.menu-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lang-switch {
+  font-family: 'Druk', sans-serif;
+  font-size: 20px;
+}
+
+.lanf-switch a:hover {
+  color: #0000FF;
+}
+
+.menu-panel.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.menu-panel a {
+  text-decoration: none;
+  color: black;
+
+  transform: translateX(40px);
+  opacity: 0;
+
+  transition: all 0.4s ease;
+}
+
+.menu-panel.open a {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.menu-panel.open a:nth-child(1) { transition-delay: 0.05s; }
+.menu-panel.open a:nth-child(2) { transition-delay: 0.1s; }
+.menu-panel.open a:nth-child(3) { transition-delay: 0.15s; }
+.menu-panel.open a:nth-child(4) { transition-delay: 0.2s; }
+.menu-panel.open a:nth-child(5) { transition-delay: 0.25s; }
+
+
+
+
+
+.help-trigger {
+  position: fixed;
+
+  bottom: 30px;
+  left: 40px;
+
+  font-family: 'Druk', sans-serif;
+  font-size: 42px;
+
+  color: black;
+
+  cursor: pointer;
+  z-index: 100;
+
+  transition: all 0.3s ease;
+  opacity: 0;
+  transform: translateY(20px);
+
+  animation: fadeInUp 1s ease forwards;
+  animation-delay: 1s;
+
+  animation: fadeInUp 1s ease forwards, flicker 5s infinite;
+
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  48% { opacity: 1; }
+  50% { opacity: 0.6; }
+  52% { opacity: 1; }
+}
+
+
+@keyframes fadeInUp{
+  from{
+    opacity:0;
+    transform:translateY(12px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+/* hover эффект */
+.help-trigger:hover {
+  color: #0000FF;
+  transform: scale(1.2);
+}
+
+
+
+
+.sup:hover {
+  transform: scale(1.8) translateY(-6px);
+  color: #2222ff;
+}
+
+
+
+
+.page-content > *{
+  transition: opacity .35s ease;
+}
+
+
+
+.hero,
+.top-bar,
+#bgCanvas{
+  transition:
+    transform 1.4s cubic-bezier(.2,.8,.2,1),
+    filter 1.4s ease,
+    opacity 1.4s ease;
+}
+
+.info-panel {
+  position: fixed;
+  left: 40px;
+  bottom: 34px;
+  width: 320px;
+
+  z-index: 1500;
+
+  pointer-events: none;
+
+  transition: all 0.6s cubic-bezier(.2,.8,.2,1);
+}
+
+
+.info-block {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.5s ease;
+}
+
+body.menu-open .info-block {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.menu-open .view-toggle{
+
+  filter:
+    blur(7px)
+    brightness(0.92)
+    saturate(0.8);
+
+  opacity:.3;
+
+  transition:
+    filter .45s ease,
+    opacity .45s ease;
+}
+
+body.menu-open .info-block:nth-child(1) { transition-delay: 0.1s; }
+body.menu-open .info-block:nth-child(2) { transition-delay: 0.2s; }
+body.menu-open .info-block:nth-child(3) { transition-delay: 0.3s; }
+
+
+.info-block{
+  margin-bottom:18px;
+}
+
+.info-title{
+  font-family:'Druk',sans-serif;
+  font-size:18px;
+  margin-bottom:6px;
+  text-transform:lowercase;
+}
+
+.info-panel a{
+  color:#000;
+  text-decoration:none;
+}
+
+.info-panel a:hover{
+  color:#0000FF;
+}
+
+
+.intro-text{
+  position:fixed;
+  inset:0;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+
+  z-index: 200;
+  pointer-events:none;
+
+  font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight:500;
+
+  font-size:clamp(56px, 9vw, 148px);
+  line-height:.92;
+  letter-spacing:-0.04em;
+
+  color:#000;
+
+  text-align:center;
+}
+
+.front-cube{
+  position:fixed;
+  width:22px;
+  height:22px;
+  background:#0000FF;
+  z-index:700;
+  pointer-events:none;
+}
+
+.intro-text{
+  transition: none;
+  will-change: transform, opacity;
+  position: absolute;
+}
+
+
+.guide-text{
+  position:absolute;
+  left:60px;
+  top:50%;
+
+  display:block;
+  text-align:left;
+
+  z-index:520;
+  pointer-events:none;
+
+  font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight:500;
+
+  font-size:clamp(24px, 2.7vw, 48px);
+  line-height:1.02;
+  letter-spacing:-0.03em;
+
+  color:#000;
+
+  opacity:1;
+  transform: translateY(-50%) translateX(0);
+
+  transition: none;
+}
+
+
+
+
+.menu-inline {
+  display: flex;
+  gap: 30px;
+
+  font-family: 'Druk', sans-serif;
+  font-size: 18px;
+
+  opacity: 0;
+  transform: translateY(-20px);
+
+  pointer-events: none;
+
+  transition: all 0.4s ease;
+}
+
+.menu-inline a {
+  text-decoration: none;
+  color: black;
+  white-space: nowrap;
+}
+
+.menu-inline a:hover {
+  color: #0000FF;
+}
+
+/* активное состояние */
+.menu-inline.open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.nav-arrow-right {
+  position: fixed;
+  right: 38px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  font-family: 'Druk';
+  z-index: 100;
+
+  opacity: 0.9;
+  transition: opacity 0.3s ease;
+}
+
+.arrow-line{
+  display:block;
+  font-size:42px;
+
+  animation: hintMove 1.6s ease-in-out infinite,
+             hintPulse 1.4s ease-in-out infinite;
+}
+
+.nav-arrow-right.hidden {
+  opacity: 0;
+  transform: translateY(-50%) translateX(40px);
+  pointer-events: none;
+}
+
+.nav-arrow-right:hover {
+  opacity: 1;
+}
+
+.scene-wrapper{
+  position: relative;
+  width: 100vw; /* потому что есть меню справа */
+  height: 100vh;
+  display: flex;
+}
+
+.hero,
+.menu-space,
+.content-section,
+.footer{
+  width: 100vw;
+  flex-shrink: 0;
+}
+.menu-space {
+background: transparent;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+}
+
+.space-text {
+  position: absolute;
+  font-family: "Helvetica Neue", Arial;
+  font-size: 80px;
+  line-height: 0.9;
+  pointer-events: none;
+}
+
+.arrow-line{
+  display:block;
+  animation: hintMove 1.6s ease-in-out infinite;
+  animation: hintPulse 1.4s ease-in-out infinite;
+  font-size:42px;
+}
+
+.menu-space-left {
+  position: absolute;
+  top: 0;
+  left: -100vw;
+
+  width: 100vw;
+  height: 100vh;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  z-index: 5;
+}
+
+.nav-arrow-left {
+  position: fixed;
+  left: 38px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  font-family: 'Druk';
+  z-index: 100;
+
+  opacity: 0.9;
+  transition: 
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.nav-arrow-left.hidden {
+  opacity: 0;
+  transform: translateY(-50%) translateX(-40px);
+  pointer-events: none;
+}
+
+.nav-arrow-left:hover {
+  opacity: 1;
+}
+
+.menu-item {
+  font-family: 'Druk', sans-serif;
+  font-size: 48px;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  color: black;
+
+  z-index: 5000;
+  position: fixed;
+  pointer-events: auto !important;
+
+  /* ❌ УБИРАЕМ transition полностью */
+}
+
+body.menu-open .menu-item {
+  opacity: 1 !important;
+}
+
+.menu-label:hover {
+  color: #0000FF;
+}
+
+.menu-item:visited {
+  color: black;
+}
+
+.menu-item:active {
+  color: black;
+}
+
+.menu-item,
+.menu-item a {
+  text-decoration: none;
+}
+
+.menu-label{
+  display:inline-block;
+
+  opacity:0;
+  transform:translateY(20px);
+
+  transition:
+    opacity .5s ease,
+    transform .5s ease;
+}
+
+.menu-ui {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.menu-item {
+  pointer-events: auto !important;
+}
+
+body.menu-open .menu-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.menu-open #menu-collection .menu-label { transition-delay: 0.1s; }
+body.menu-open #menu-projects   .menu-label { transition-delay: 0.2s; }
+body.menu-open #menu-archive .menu-label {
+  transition-delay: 0.3s;
+}
+
+body.menu-open #menu-main .menu-label {
+  transition-delay: 0.4s;
+}
+
+/* INFO */
+body.menu-open .info-block:nth-child(1) { transition-delay: 0.5s; }
+body.menu-open .info-block:nth-child(2) { transition-delay: 0.6s; }
+body.menu-open .info-block:nth-child(3) { transition-delay: 0.7s; }
+
+body:not(.menu-open) .menu-label {
+  transition-delay: 0s !important;
+}
+
+.menu-label:hover {
+  color: #0000FF;
+}
+
+.scene-wrapper {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+.scene-wrapper::after{
+  content:'';
+
+  position:absolute;
+  inset:0;
+
+  background: rgba(255,255,255,0);
+
+  pointer-events:none;
+
+  transition:
+    background .45s ease,
+    backdrop-filter .45s ease;
+
+  z-index: 999;
+}
+
+body.menu-open .scene-wrapper {
+  filter:
+    blur(7px)
+    brightness(0.92)
+    saturate(0.8);
+}
+
+body.menu-open #bgCanvas{
+  filter:
+    blur(7px)
+    brightness(0.92)
+    saturate(0.8);
+
+  transition:
+    filter .45s ease;
+}
+
+body.menu-open .scene-wrapper::after{
+  background: rgba(255, 255, 255, 0.32);
+
+  backdrop-filter: blur(9px);
+}
+
+.text-artwork {
+  width: 760px;
+  position: absolute;
+  z-index: 4;
+}
+
+.text-content {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 34px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #000;
+}
+
+.artist-tag {
+  background: #0000FF;
+  color: white;
+  padding: 10px 16px;
+  font-size: 18px;
+  font-family: Helvetica, Arial, sans-serif;
+  white-space: nowrap;
+
+  position: absolute;
+  z-index: 3000;
+  pointer-events: auto;
+  transition: opacity 0.8s ease;
+}
+
+.nav-arrow-left:hover,
+.nav-arrow-right:hover {
+  color: #0000FF;
+}
+
+.view-toggle{
+  position: fixed;
+  bottom: 34px;
+  right: 40px;
+
+  z-index: 5000;
+
+  font-family: 'Druk', sans-serif;
+  font-size: 22px;
+
+  color: black;
+
+  cursor: pointer;
+
+  transition: opacity .3s ease;
+}
+
+.view-toggle:hover{
+  color:#0000FF;
+}
+
+.artist-preview{
+  position: fixed;
+
+  max-width: 420px;
+  max-height: 70vh;
+
+  pointer-events: none;
+
+  z-index: 9999;
+
+  opacity: 0;
+
+  transform:
+    translate(-50%, -50%)
+    scale(.92);
+
+  transition:
+    opacity .25s ease,
+    transform .25s ease;
+    
+
+  overflow: hidden;
+
+  background: white;
+
+  box-shadow:
+    0 20px 60px rgba(0,0,0,.18);
+}
+
+.artist-preview.show{
+  opacity: 1;
+
+  transform:
+    translate(-50%, -50%)
+    scale(1);
+}
+
+.artist-preview img{
+  display:block;
+
+  width:auto;
+  height:auto;
+
+  max-width: 420px;
+  max-height: 70vh;
+
+  object-fit: contain;
+}
+
+body.menu-open .artist-preview{
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+body.menu-open .nav-arrow-left,
+body.menu-open .nav-arrow-right{
+  opacity: 0 !important;
+  pointer-events: none;
+
+  transition: opacity .3s ease;
+}
+
+@keyframes hintMove{
+  0%,100%{
+    transform:translateX(0);
+    opacity:.55;
+  }
+  50%{
+    transform:translateX(10px);
+    opacity:1;
+  }
+}
+
+@keyframes hintPulse{
+  0%,100%{ transform:translateX(0); }
+  50%{ transform:translateX(6px); }
+}
+
+</style>
+
+</head>
+<div class="scene-wrapper">
+
+  <div class="scene">
+    <div class="space-text intro-text">
+      ARCHIVE
+    </div>
+  </div>
+
+</div>
+<div class="page-content">
+<div class="custom-cursor"></div>
+
+<div class="exit-button">EXIT</div>
+
+
+<div class="top-bar">
+  <div class="logo">
+    <span class="line1">HSE ART</span>
+    <span class="line2">GALLERY³</span>
+  </div>
+
+  <div class="nav-right">
+
+    <div class="lang-switch">
+      <span class="lang active">EN</span>
+      <span>/</span>
+      <span class="lang">RU</span>
+    </div>
+
+  </div>
+</div>
+
+
+
+<section class="hero">
+  <canvas id="bgCanvas"></canvas>
+
+</section>
+
+
+<div class="menu-ui">
+
+<a href="collection.html"
+   class="space-text menu-item"
+   id="menu-collection">
+
+  <span class="menu-label"
+        id="menu-collection-label">
+
+    COLLECTION
+
+  </span>
+</a>
+
+<a href="projects.html"
+   class="space-text menu-item"
+   id="menu-projects">
+
+  <span class="menu-label"
+        id="menu-projects-label">
+
+    PROJECTS
+
+  </span>
+</a>
+
+<a href="archive.html"
+   class="space-text menu-item"
+   id="menu-archive">
+
+  <span class="menu-label"
+        id="menu-archive-label">
+
+    ARCHIVE
+
+  </span>
+</a>
+
+<a href="hse.art.gallery.html"
+   class="space-text menu-item"
+   id="menu-main">
+
+  <span class="menu-label"
+        id="menu-main-label">
+
+    MAIN
+
+  </span>
+</a>
+
+<div class="info-panel">
+
+  <div class="info-block">
+
+    <div class="info-title"
+         id="gallery-title">
+
+      galleries
+
+    </div>
+
+    MALAYA PIONERSKAYA ST., 12<br>
+    METRO PAVELETSKAYA
+
+  </div>
+
+  <div class="info-block">
+
+    <div class="info-title"
+         id="info-title">
+
+      info
+
+    </div>
+
+    12:00–20:00<br>
+    TUESDAY–SUNDAY<br>
+    FREE ADMISSION
+
+  </div>
+
+  <div class="info-block">
+
+    <div class="info-title"
+         id="contacts-title">
+
+      contacts
+
+    </div>
+
+    GALLERY@HSE.RU<br>
+    INSTAGRAM<br>
+    TELEGRAM
+
+  </div>
+
+</div>
+
+</div>
+
+<div class="view-toggle">
+  INDEX
+</div>
+
+<div class="nav-arrow-left">
+  <span class="arrow-line">←</span>
+</div>
+
+<div class="nav-arrow-right">
+  <span class="arrow-line">→</span>
+</div>
+
+<div class="artist-preview">
+  <img src="fish.jpg" alt="">
+</div>
+
+<script>
+
+
+
+let isDraggingCube = false;
+const bgCanvas = document.getElementById("bgCanvas");
+const ctx = bgCanvas.getContext("2d");
+
+const customCursor = document.querySelector(".custom-cursor");
+
+
+
+function resizeCanvas(){
+  bgCanvas.width = innerWidth;
+  bgCanvas.height = innerHeight;
+}
+resizeCanvas();
+window.addEventListener("click", (e) => {
+
+  if(
+    e.target.closest(".menu-panel") ||
+    e.target.closest(".menu-toggle") ||
+    e.target.closest(".top-bar")
+    
+  ) return;
+
+  blastX = e.clientX;
+  blastY = e.clientY;
+  blastPower = 1;
+  blastHold = 12;
+
+
+});
+addEventListener("resize",resizeCanvas);
+
+const video = null;
+const cameraEnabled = false;
+
+const temp = document.createElement("canvas");
+const tctx = temp.getContext("2d");
+
+let frameTick = 0;
+
+let mouseX = window.innerWidth / 2;
+let mouseY = window.innerHeight / 2;
+
+window.addEventListener("mousemove", (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+let blastX = -9999;
+let blastY = -9999;
+
+let blastPower = 0;
+let blastHold = 0;
+
+/* ========================= */
+/* CLICK ON BACKGROUND ONLY */
+/* ========================= */
+window.addEventListener("click", (e) => {
+
+  if(
+    e.target.closest(".menu-panel") ||
+    e.target.closest(".menu-toggle") ||
+    e.target.closest(".top-bar") ||
+    e.target.closest(".footer") ||
+    e.target.closest(".help-trigger") ||
+    e.target.closest(".contacts-trigger")
+  ) return;
+
+  blastX = e.clientX;
+  blastY = e.clientY;
+
+  blastPower = 1;
+  blastHold = 14;
+});
+
+
+/* ========================= */
+/* BACKGROUND DRAW */
+/* ========================= */
+function drawBG(){
+
+  requestAnimationFrame(drawBG);
+
+  temp.width = 180;
+  temp.height = 135;
+
+  tctx.clearRect(0,0,temp.width,temp.height);
+  tctx.fillStyle = "white";
+  tctx.fillRect(0,0,temp.width,temp.height);
+
+  ctx.clearRect(0,0,bgCanvas.width,bgCanvas.height);
+
+  ctx.fillStyle = "rgba(150,150,150,0.42)";
+  ctx.font = "8px Arial";
+  ctx.textAlign = "center";
+
+  const scaleX = bgCanvas.width / temp.width;
+  const scaleY = bgCanvas.height / temp.height;
+
+  for(let y=0; y<temp.height; y+=2){
+    for(let x=0; x<temp.width; x+=2){
+
+      /* плотность паттерна */
+      if((x + y) % 4 < 3){
+
+        let px = x * scaleX;
+        let py = y * scaleY;
+
+        /* ===================== */
+        /* MOUSE REPEL EFFECT   */
+        /* ===================== */
+        const dx = px - mouseX;
+        const dy = py - mouseY;
+
+        const dist = Math.sqrt(dx*dx + dy*dy);
+
+        const radius = 180;
+
+        if(dist < radius){
+
+          const force =
+            Math.pow((radius - dist) / radius, 1.6);
+
+          const power = 18;
+
+          px += (dx / (dist + 0.1)) * force * power;
+          py += (dy / (dist + 0.1)) * force * power;
+        }
+
+        ctx.fillText("3", px, py);
+      }
+    }
+  }
+}
+
+drawBG();
+
+const artists = [
+  "Igor Gurovich",
+  "Dmitry Makonnen",
+  "Yuri Gulitov",
+  "Ekaterina Ryzhkova",
+  "Yaroslava Troyanovskaya",
+  "Isabel Kazhgaleeva",
+  "Arina Smirnova",
+  "Polina Vainer",
+  "Renata Sharipova",
+  "Agata Gafarova",
+  "Alisa Pokrovskaya",
+  "Alisa Romanko",
+  "Oleg Pashchenko",
+  "Polina Glebovskaya",
+  "Alexander Sharov",
+  "Lilia Yarokhina",
+  "Roman Khineev",
+  "Alexandra Ligai",
+  "Anna Legoshina",
+  "Svetlana Mazhdenta",
+  "Vasily Aleev",
+  "Maria Lugovaya",
+  "Sofia Yarochkina",
+  "Valentina Maksimova",
+  "Maria Erofeeva",
+  "Irina Yunova", 
+  "Konstantin Adzher",
+  "Karina Batrachenko",
+  "Katya Bolotova",
+  "Mikhail Borzov",
+  "Zlata Burym",
+  "Elena Gavrilenko",
+  "Dmitry Darwin",
+  "Masha Danzis",
+  "Anna Znamenskaya",
+  "Katya Kizimova",
+  "Ksenia Kulikova",
+  "Daria Lapshinova",
+  "Alina Loskutova",
+  "Valentina Maksimova",
+  "Dima Makhno",
+  "Ekaterina Mikheeva",
+  "Yulia Nemova",
+  "Timofei Petrenko",
+  "Alexandra Pistoletova",
+  "Irina Rogava",
+  "Igor Samolyot",
+  "Anton Sinitsyn",
+  "Alexandra Turyeva",
+  "Polina Frolova",
+  "Nika Khakhaeva",
+  "Anna and Vitaly Cherepanov / Cickindunt",
+  "Ekaterina Bolotova",
+  "Ksenia Garamova",
+  "Evgenia Maltseva",
+  "Erika Savina",
+  "Grigory Streltsov",
+  "Makar Ushakov",
+  "Polina Shilkinite",
+  "Sofia Alekseeva",
+  "Ekaterina Bolotova",
+  "Lina Borisova",
+  "Katerina Veselovskaya",
+  "Elena Vlasova",
+  "Alexandra Gart",
+  "Vladislav Efimov",
+  "Erik Zhelezker",
+  "Ilya Kachaev",
+  "Alexander Lartsev",
+  "Alisa Myuderrisoglu",
+  "Alyona Paskhina",
+  "Vadim Revin",
+  "Vladimir Chernyshyov",
+  "(S_S)",
+  "Maria Blaschik",
+  "Yana Vasilieva",
+  "Vladislava Vishnevskaya",
+  "Adleyba Danakay",
+  "Igor Duardovich",
+  "Nastya Zhegal",
+  "Vasily Zamyatin",
+  "Raisa Zaslav",
+  "Sonya Kim",
+  "Alexander Korobov",
+  "Varvara Kuleshova",
+  "Zarmina Kuropatova",
+  "Daria Lazaruk",
+  "Danizat Lafisheva",
+  "Lera Lenskaya",
+  "Timofey Maksimov",
+  "Ulyana Malinina",
+  "Polina Mansurova",
+  "Lera Motyshen",
+  "Anita Murashova",
+  "Victoria Nesen",
+  "Elizaveta Neustroeva",
+  "Yulia Novikova",
+  "Varvara Panyushkina",
+  "Alina Svetkina",
+  "Elizaveta Studenikina",
+  "Ksenia Sukhareva",
+  "Alexander Fomin",
+  "Anton Khaev",
+  "Sofia Khokhlova",
+  "Zhou Chenyang",
+  "Dayana Shishigina",
+  "Victoria Shmygovskaya",
+  "Afina Elefteridi",
+  "Anastasia Janson",
+  "DIANA",
+   "Diana Abramova",
+  "Alisa-Anastasia Avilova",
+  "Ksenia Andreeva",
+  "Anna Anikienko",
+  "Artyom Atuev",
+  "Evgenia Bet",
+  "Angelina Bogdanova",
+  "Alexander Bogdanovich",
+  "Nadezhda Bogomolova",
+  "Margarita Varakina",
+  "Olga Vasilieva",
+  "Alina Vashchenko",
+  "Alina Veitsel",
+  "Anna Volkova",
+  "Yulia Vorobyova",
+  "Ksenia Voskoboynikova",
+  "Olesya Gavrilina",
+  "Karolina Galanina",
+  "Ivanka Garay",
+  "Ilya Gololobov",
+  "Anastasia Gorshunova",
+  "Marina Goryacheva",
+  "Marina Grekova",
+  "Anastasia Grigorash",
+  "Inna Grishechkina",
+  "Alexandra Demidova",
+  "Alexandra Dynina",
+  "Mikhail Dyadchenko",
+  "Ekaterina Ezhova",
+  "Timur Zelyaev",
+  "Sofia Ivanova",
+  "Lidiya Ilchuk",
+  "Anastasia Klyueva",
+  "Ildar Kozhaev",
+  "Nadya Koldaeva",
+  "Andy Korpio",
+  "Maria Kostenkova",
+  "Savva Kuzmin",
+  "Arkady Kukin",
+  "Vera Kulikova",
+  "Ulyana Lavor",
+  "Anastasia Levina",
+  "Yulia Lozhkina",
+  "Yana Maksimova",
+  "Alexandra Mitlyanskaya",
+  "Lyudmila Momot",
+  "Anastasia Myachina",
+  "Artem Nazarenko",
+  "Marina Niko",
+  "Ekaterina Pitomtseva",
+  "Alexandra Pleshkova",
+  "Ksenia Roshva",
+  "Artur Samofalov",
+  "Alya Segova",
+  "Sofia Serazh",
+  "Katya Sergeeva",
+  "Sergey Skurtu",
+  "Elena Slobtseva",
+  "Anna Smirnova",
+  "Alina Smolina",
+  "Marina Somova",
+  "Anna Stavinozhenko",
+  "Evgeny Stepanov",
+  "Inna Sumina",
+  "Katya-Anna Taguti",
+  "Dzya Fan",
+  "Alina Fedotova",
+  "Yulia Fernandez Rivera",
+  "Daria Fetisova",
+  "Olesya Frich",
+  "Irina Fursina",
+  "Zhenya Khitrova",
+  "Anna Kholodilina",
+  "Georgy Khomich",
+  "Natalia Khokhonova",
+  "Alexander Khromykh",
+  "Sun Jian",
+  "Nastya Shablya",
+  "Lidiya Shvetskova",
+  "Sofia Shchukina",
+  "Polina Yalanskaya",
+  "Xenia Grange",
+];
+
+const spaceItems = [];
+
+spaceItems.push({
+  el: document.querySelector(".intro-text"),
+  x: window.innerWidth / 2,
+  y: window.innerHeight / 2,
+  z: 1
+});
+
+spaceItems.push({
+  el: document.getElementById("menu-collection"),
+  x: 40,
+  y: window.innerHeight * 0.22,
+  z: 1
+});
+
+spaceItems.push({
+  el: document.getElementById("menu-projects"),
+  x: 40,
+  y: window.innerHeight * 0.30,
+  z: 1
+});
+
+
+spaceItems.push({
+  el: document.getElementById("menu-archive"),
+  x: 40,
+  y: window.innerHeight * 0.38,
+  z: 1
+});
+
+spaceItems.push({
+  el: document.getElementById("menu-main"),
+  x: 40,
+  y: window.innerHeight * 0.46,
+  z: 1
+});
+
+
+const WORLD_WIDTH = 2600;
+const WORLD_HEIGHT = 2600;
+
+let indexMode = false;
+
+
+function getArtistImage(name){
+
+  const fileName = name
+    .toLowerCase()
+    .replaceAll(" / ", "-")
+    .replaceAll("/", "-")
+    .replaceAll(" ", "-")
+    .replaceAll("(", "")
+    .replaceAll(")", "");
+
+  return `
+https://hzdawtmzwrghxdoadqtj.supabase.co/storage/v1/object/public/artist-previews/${fileName}.jpg
+  `;
+}
+
+artists.forEach((name) => {
+
+  const el = document.createElement("div");
+
+  el.className = "space-text artist-tag";
+  el.innerText = name;
+  el.dataset.image =
+  getArtistImage(name);
+
+  document.querySelector(".scene").appendChild(el);
+
+  // случайная позиция в огромном пространстве
+  const posX =
+    (Math.random() - 0.5) * WORLD_WIDTH;
+
+  const posY =
+    (Math.random() - 0.5) * WORLD_HEIGHT;
+
+  spaceItems.push({
+    el,
+
+    x: posX,
+    y: posY,
+
+    dx: (Math.random() - 0.5) * 0.7,
+    dy: (Math.random() - 0.5) * 0.7,
+
+    targetX: posX,
+    targetY: posY,
+
+    z: 1,
+
+    floatX: Math.random() * 100,
+    floatY: Math.random() * 100,
+
+floatSpeed: 0.00018 + Math.random() * 0.00025,
+floatAmount: 14 + Math.random() * 20
+  });
+
+});
+
+
+let dragTargetX = 0;
+let dragTargetY = 0;
+
+let dragCurrentX = 0;
+let dragCurrentY = 0;
+
+let isDragging = false;
+
+let startX = 0;
+let startY = 0;
+
+window.addEventListener("mousedown", (e) => {
+
+  if (e.target.closest("a")) return;
+
+  isDragging = true;
+
+  startX = e.clientX;
+  startY = e.clientY;
+});
+
+window.addEventListener("mouseup", () => {
+  isDragging = false;
+});
+
+window.addEventListener("mousemove", (e) => {
+
+  if (!isDragging) return;
+
+  const dx = e.clientX - startX;
+  const dy = e.clientY - startY;
+
+  dragTargetX += dx;
+  dragTargetY += dy;
+
+  startX = e.clientX;
+  startY = e.clientY;
+});
+
+
+function animateScene(){
+
+  requestAnimationFrame(animateScene);
+
+  dragCurrentX += (dragTargetX - dragCurrentX) * 0.08;
+  dragCurrentY += (dragTargetY - dragCurrentY) * 0.08;
+
+  spaceItems.forEach(item => {
+
+    let x;
+    let y;
+
+if (item.el.classList.contains("menu-item")) {
+
+  x = item.x;
+  y = item.y;
+
+} else if (item.el.classList.contains("artist-tag")) {
+
+  const time = Date.now();
+
+let floatOffsetX = 0;
+let floatOffsetY = 0;
+
+if (indexMode) {
+
+  // живое плавание в колонках
+  floatOffsetX =
+    Math.sin(time * (item.floatSpeed * 1.8) + item.floatX)
+    * 5;
+
+  floatOffsetY =
+    Math.cos(time * (item.floatSpeed * 1.8) + item.floatY)
+    * 12;
+
+} else {
+
+  // обычный floating в пространстве
+  floatOffsetX =
+    Math.sin(time * item.floatSpeed + item.floatX)
+    * item.floatAmount;
+
+  floatOffsetY =
+    Math.cos(time * item.floatSpeed + item.floatY)
+    * item.floatAmount;
+}
+
+
+    item.x += (item.targetX - item.x) * 0.06;
+    item.y += (item.targetY - item.y) * 0.06;
+
+  x =
+  window.innerWidth / 2 +
+  item.x +
+  dragCurrentX +
+  floatOffsetX;
+
+  y =
+    window.innerHeight / 2 +
+    item.y +
+    dragCurrentY +
+    floatOffsetY;
+
+  const margin = 220;
+
+  const visible =
+    x > -margin &&
+    x < window.innerWidth + margin &&
+    y > -margin &&
+    y < window.innerHeight + margin;
+
+item.el.style.opacity = visible ? 1 : 0;
+
+} else {
+
+  x = item.x + dragCurrentX;
+  y = item.y + dragCurrentY;
+}
+
+    if (item.el.classList.contains("menu-item")) {
+
+      item.el.style.transform =
+        `translate3d(${x}px, ${y}px, 0) translate(0%, -50%)`;
+
+    } else {
+
+      item.el.style.transform =
+        `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+    }
+  });
+
+const leftArrow = document.querySelector('.nav-arrow-left');
+const rightArrow = document.querySelector('.nav-arrow-right');
+
+// насколько далеко ушли
+const moveX = dragCurrentX;
+
+// плавное исчезание
+const leftOpacity =
+  Math.max(
+    0,
+    Math.min(0.7, 0.7 - moveX / 500)
+  );
+
+const rightOpacity =
+  Math.max(
+    0,
+    Math.min(0.7, 0.7 + moveX / 500)
+  );
+
+if (leftArrow) {
+  leftArrow.style.opacity = leftOpacity;
+}
+
+if (rightArrow) {
+  rightArrow.style.opacity = rightOpacity;
+}
+}
+
+
+const logo = document.querySelector(".logo");
+
+let menuOpen = false;
+
+logo.addEventListener("click", () => {
+
+  menuOpen = !menuOpen;
+
+  document.body.classList.toggle(
+    "menu-open",
+    menuOpen
+  );
+
+
+});
+
+window.addEventListener("click", (e) => {
+
+  if(!menuOpen) return;
+
+  // не закрываем если клик по logo
+  if(e.target.closest(".logo")) return;
+
+  // не закрываем если клик по menu item
+  if(e.target.closest(".menu-item")) return;
+
+  // закрываем меню
+  menuOpen = false;
+
+  document.body.classList.remove("menu-open");
+
+});
+
+
+const toggle = document.querySelector(".view-toggle");
+
+toggle.addEventListener("click", () => {
+
+  indexMode = !indexMode;
+
+  toggle.innerText =
+    indexMode ? "SPACE" : "INDEX";
+
+  const artistItems =
+    spaceItems.filter(item =>
+      item.el.classList.contains("artist-tag")
+    );
+
+  if(indexMode){
+
+    const cols = 5;
+    const spacingX = 340;
+    const spacingY = 92;
+
+    artistItems.forEach((item, i) => {
+
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+
+      item.targetX =
+        (col - (cols - 1) / 2) * spacingX;
+
+      item.targetY =
+        -420 + row * spacingY;
+    });
+
+  } else {
+
+    artistItems.forEach(item => {
+
+      item.targetX =
+        (Math.random() - 0.5) * WORLD_WIDTH;
+
+      item.targetY =
+        (Math.random() - 0.5) * WORLD_HEIGHT;
+    });
+  }
+
+});
+const preview =
+  document.querySelector(".artist-preview");
+
+const previewImg =
+  preview.querySelector("img");
+
+document.querySelectorAll(".artist-tag")
+.forEach(tag => {
+
+tag.addEventListener("mouseenter", () => {
+
+  const rect =
+    tag.getBoundingClientRect();
+
+  let left =
+    rect.right + 80;
+
+  let top =
+    rect.top + rect.height / 2;
+
+  if(rect.top < 120){
+    top = rect.bottom + 180;
+  }
+
+  if(left + 420 > window.innerWidth){
+    left = rect.left - 480;
+  }
+
+  preview.style.left = left + "px";
+  preview.style.top = top + "px";
+
+  previewImg.onerror = () => {
+
+    previewImg.src =
+    "https://hzdawtmzwrghxdoadqtj.supabase.co/storage/v1/object/public/artist-previews/default-preview.jpg";
+  };
+
+  previewImg.src = tag.dataset.image;
+
+  preview.classList.add("show");
+
+});
+
+  tag.addEventListener("mouseleave", () => {
+
+    preview.classList.remove("show");
+
+  });
+
+
+
+});
+animateScene();
+
+artists.forEach(name => {
+
+  const img = new Image();
+
+  img.src = getArtistImage(name);
+
+});
+
+</script>
+
+
+
+<script>
+setInterval(() => {
+  document.querySelectorAll('.sup').forEach(el => {
+    const x = (Math.random() - .5) * 6;
+    const y = (Math.random() - .5) * 6;
+
+    el.style.transform =
+      `translate(${x}px, ${y}px)`;
+  });
+}, 2200);
+</script>
+
+
+<script>
+
+
+
+let cursorX = mouseX;
+let cursorY = mouseY;
+
+window.addEventListener("mousemove", (e) => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+function animateCursor(){
+
+  cursorX = mouseX;
+  cursorY = mouseY;
+
+  customCursor.style.left = cursorX + "px";
+  customCursor.style.top  = cursorY + "px";
+
+  requestAnimationFrame(animateCursor);
+}
+
+
+animateCursor();
+
+</script>
+
+
+<!-- ЗАМЕНИ текущий script info-panel полностью -->
+
+<script>
+
+
+</script>
+
+</body>
+</html>
